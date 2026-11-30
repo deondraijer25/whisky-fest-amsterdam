@@ -146,7 +146,7 @@ export const EXHIBITORS_AMSTERDAM: ExhibitorItem[] = [
     id: "15",
     name: "International Whisky Society",
     category: "world",
-    brands: ["IWS Club", "Festival Bottelingen 2000-2026", "25 Jaar Jubileum Uitgaven", "Glazen & Merchandise"],
+    brands: ["IWS Club", "Festival Bottelingen", "Glazen & Merchandise"],
     description: "De International Whisky Society viert het festivaljubileum met historische festivalbottelingen, exclusieve glazen, clublidmaatschappen en merchandise.",
     hall: "Studio 2"
   },

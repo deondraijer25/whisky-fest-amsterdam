@@ -56,11 +56,11 @@ export const BRAND: BrandConfig = {
   country: 'Nederland',
   venue: 'De Hallen Amsterdam',
   venueShort: 'De Hallen',
-  foundingYear: 2002,
+  foundingYear: 2025,
   edition: 'Editie 2027',
   datesText: 'Zaterdag 16 januari 2027',
   datesShort: '16 Jan 2027',
-  domain: 'https://whisky-fest-amsterdam.vercel.app',
+  domain: 'https://www.whiskyfest.nl',
   localPort: 4331,
 
   colors: {

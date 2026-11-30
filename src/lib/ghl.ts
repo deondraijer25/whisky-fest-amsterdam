@@ -1,5 +1,5 @@
 // src/lib/ghl.ts
-// GoHighLevel (GHL) API Client & Cache Layer for Festival Websites
+// GoHighLevel (GHL) API Client & Cache Layer for Festival Websites (Amsterdam)
 import { TICKETS_AMSTERDAM, type TicketItem } from '../data/ticketsAmsterdam';
 import { EXHIBITORS_AMSTERDAM, type ExhibitorItem } from '../data/standhoudersAmsterdam';
 
@@ -11,10 +11,10 @@ const GHL_LOCATION_ID = process.env.GHL_LOCATION_ID || import.meta.env?.GHL_LOCA
 const GHL_TICKETS_OBJECT_KEY = 'custom_objects.festival_tickets';
 const GHL_STANDS_OBJECT_KEY = 'custom_objects.festival_standhouders';
 
-// In-memory Cache per city (60 seconds TTL)
+// In-memory Cache per city (5 seconds TTL for fast live updates)
 const ticketsCache: Record<string, { data: TicketItem[]; timestamp: number }> = {};
 const standsCache: Record<string, { data: ExhibitorItem[]; timestamp: number }> = {};
-const CACHE_TTL_MS = 60 * 1000;
+const CACHE_TTL_MS = 5 * 1000;
 
 export function invalidateGhlCache(city?: string) {
   if (city) {
@@ -40,12 +40,12 @@ function parseGhlBoolean(val: any): boolean {
 
 const CATEGORY_ORDER: Record<string, number> = {
   entree: 1,
-  masterclass: 2,
-  warehouse: 3,
-  tram: 4,
-  trail: 5,
-  vatenmaken: 6,
-  botteling: 7
+  botteling: 2,
+  masterclass: 3,
+  warehouse: 4,
+  tram: 5,
+  trail: 6,
+  vatenmaken: 7
 };
 
 const DAY_ORDER: Record<string, number> = {
@@ -57,29 +57,24 @@ const DAY_ORDER: Record<string, number> = {
 
 function sortTickets(ticketsList: TicketItem[]): TicketItem[] {
   return ticketsList.sort((a, b) => {
-    // 1. Sort by category (Entree always 1st)
     const catA = CATEGORY_ORDER[a.category] || 99;
     const catB = CATEGORY_ORDER[b.category] || 99;
     if (catA !== catB) return catA - catB;
 
-    // For entree: VIP session is always first
     if (a.category === 'entree' && b.category === 'entree') {
       const isVipA = a.title.toLowerCase().includes('vip') ? 0 : 1;
       const isVipB = b.title.toLowerCase().includes('vip') ? 0 : 1;
       if (isVipA !== isVipB) return isVipA - isVipB;
     }
 
-    // 2. Sort by day (vrijdag -> zaterdag -> zondag)
     const dayA = DAY_ORDER[a.day] || 99;
     const dayB = DAY_ORDER[b.day] || 99;
     if (dayA !== dayB) return dayA - dayB;
 
-    // 3. Sort by start time if available
     const timeA = a.time ? (a.time.match(/(\d{1,2}:\d{2})/) ? a.time.match(/(\d{1,2}:\d{2})/)![1] : a.time) : '';
     const timeB = b.time ? (b.time.match(/(\d{1,2}:\d{2})/) ? b.time.match(/(\d{1,2}:\d{2})/)![1] : b.time) : '';
     if (timeA && timeB && timeA !== timeB) return timeA.localeCompare(timeB);
 
-    // 4. Sort by title
     return a.title.localeCompare(b.title);
   });
 }
@@ -99,7 +94,7 @@ function sortStandhouders(standsList: ExhibitorItem[]): ExhibitorItem[] {
 
 /**
  * Fetch tickets from GHL Custom Object with automatic fallback to local dataset.
- * @param city - 'amsterdam' | 'gent' | 'amsterdam'
+ * @param city - 'amsterdam' | 'gent' | 'den_haag'
  */
 export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem[]> {
   const normalizedCity = city.toLowerCase().replace('-', '_');
@@ -110,46 +105,71 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
     return cached.data;
   }
 
-  // Fallback if no API key is set
   if (!GHL_API_KEY) {
     return TICKETS_AMSTERDAM;
   }
 
-  const citySearchQuery = normalizedCity === 'amsterdam' ? 'Amsterdam' : (normalizedCity === 'gent' ? 'Gent' : (normalizedCity === 'amsterdam' ? 'Amsterdam' : normalizedCity));
-
   try {
     const url = `${GHL_API_BASE}/objects/${GHL_TICKETS_OBJECT_KEY}/records/search`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${GHL_API_KEY}`,
-        'Version': '2021-07-28',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        locationId: GHL_LOCATION_ID,
-        page: 1,
-        pageLimit: 250,
-        query: citySearchQuery,
-        searchAfter: []
-      })
-    });
+    let records: any[] = [];
 
-    if (!response.ok) {
-      console.warn(`[GHL API] Tickets fetch for ${city} failed with status ${response.status}. Using fallback dataset.`);
-      return TICKETS_AMSTERDAM;
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${GHL_API_KEY}`,
+          'Version': '2021-07-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          locationId: GHL_LOCATION_ID,
+          page: 1,
+          pageLimit: 250,
+          filters: [{ field: 'properties.festival_city', operator: 'eq', value: normalizedCity }],
+          searchAfter: []
+        })
+      });
+
+      if (response.ok) {
+        const json = await response.json();
+        records = json.customObjectRecords || json.records || [];
+      }
+    } catch (filterErr) {
+      console.warn(`[GHL API] Filtered tickets fetch for ${city} encountered error:`, filterErr);
     }
 
-    const json = await response.json();
-    const rawRecords = json.customObjectRecords || json.records || [];
-    const records = rawRecords.filter((r: any) => {
-      const p = r.properties || r;
-      const c = (p.festival_city || p.festival_slug || '').toLowerCase();
-      return c === normalizedCity || c.includes(normalizedCity);
-    });
-    
+    // Resilient fallback: fetch all records and filter in-memory by festival_city
     if (!Array.isArray(records) || records.length === 0) {
-      console.info(`[GHL API] No ticket records found in GHL for ${city}. Using fallback dataset.`);
+      try {
+        const fallbackRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${GHL_API_KEY}`,
+            'Version': '2021-07-28',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            locationId: GHL_LOCATION_ID,
+            page: 1,
+            pageLimit: 250,
+            searchAfter: []
+          })
+        });
+        if (fallbackRes.ok) {
+          const fallbackJson = await fallbackRes.json();
+          const allRecs = fallbackJson.customObjectRecords || fallbackJson.records || [];
+          records = allRecs.filter((r: any) => {
+            const p = r.properties || r;
+            const c = String(p.festival_city || p.festival_slug || '').toLowerCase().trim();
+            return c === normalizedCity || c.includes(normalizedCity);
+          });
+        }
+      } catch (fbErr) {
+        console.warn(`[GHL API] Fallback tickets fetch for ${city} failed:`, fbErr);
+      }
+    }
+
+    if (!Array.isArray(records) || records.length === 0) {
       return TICKETS_AMSTERDAM;
     }
 
@@ -157,7 +177,9 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
       const p = r.properties || r;
       const title = (p.title || '').toLowerCase().trim();
       const slug = (p.festival_slug || '').toLowerCase().trim();
-      if (title.includes('programma volgt')) return false;
+      const badge = (p.status_badge || '').toLowerCase().trim();
+      if (badge === 'hidden' || badge === 'concept' || badge === 'draft') return false;
+      if (title.includes('programma volgt') || title.includes('nog niet bekend') || title.includes('nog niet live')) return false;
       if (title.includes('test') || title.includes('concept') || title.includes('draft') || title.includes('sophie')) return false;
       if (slug.includes('test') || slug.includes('concept') || slug.includes('draft')) return false;
       return true;
@@ -170,31 +192,35 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
       const sold = parseInt(p.sold, 10) || 0;
       const effectiveSoldOut = isSoldOut || (capacity > 0 && sold >= capacity);
 
-      let statusBadge: 'sold-out' | 'limited' | 'popular' | 'selling-fast' | 'coming-soon' | undefined = undefined;
-      const isComingSoon = p.status_badge === 'comingsoon' || p.status_badge === 'coming-soon' || p.status_badge === 'coming_soon';
+      const rawBadge = String(p.status_badge || '').toLowerCase().trim();
+      const isComingSoon = rawBadge === 'comingsoon' || rawBadge === 'coming-soon' || rawBadge === 'coming_soon';
 
+      let statusBadge: 'sold-out' | 'limited' | 'popular' | 'selling-fast' | 'coming-soon' | undefined = undefined;
       if (effectiveSoldOut) {
         statusBadge = 'sold-out';
       } else if (isComingSoon) {
         statusBadge = 'coming-soon';
-      } else if (p.status_badge && p.status_badge !== 'none') {
-        statusBadge = p.status_badge === 'sold_out' ? 'sold-out' : (p.status_badge === 'selling_fast' ? 'selling-fast' : p.status_badge);
+      } else if (rawBadge && rawBadge !== 'none') {
+        statusBadge = rawBadge === 'sold_out' ? 'sold-out' : (rawBadge === 'selling_fast' ? 'selling-fast' : rawBadge as any);
       }
 
       const bookingType = p.booking_type === 'enkel_met_entree' || p.booking_type === 'Enkel i.c.m. entreeticket'
         ? 'Enkel i.c.m. entreeticket'
         : 'Vrij te boeken voor iedereen';
 
+      const rawCat = String(p.category || 'entree').toLowerCase().trim();
+      const normCat = rawCat === 'special' ? 'botteling' : rawCat;
+
       return {
         id: r.id || `ghl-ticket-${idx}`,
         row: idx + 1,
         title: (p.title || 'Ticket').replace(/\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*[-–—]\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*(?:uur)?/gi, '').trim(),
         price: typeof p.price === 'number' ? p.price : (parseFloat(p.price) || parseFloat(p.ticket_price) || 0),
-                date: p.date_label || 'Datum volgt',
+        date: String(p.date_label || 'Zaterdag 16 Jan 2027').replace(/\b2026\b/g, '2027'),
         time: p.time_label || 'Tijd volgt',
         day: (() => {
           const rawDay = String(p.day || '').toLowerCase().trim();
-          if (rawDay && rawDay !== 'all') return rawDay;
+          if (rawDay && rawDay !== 'all') return rawDay as any;
           const dl = String(p.date_label || '').toLowerCase();
           if (dl.includes('vrijdag')) return 'vrijdag';
           if (dl.includes('zaterdag')) return 'zaterdag';
@@ -203,7 +229,7 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
         })(),
         daypart: (() => {
           const rawDp = String(p.daypart || '').toLowerCase().trim();
-          if (rawDp && rawDp !== 'all') return rawDp;
+          if (rawDp && rawDp !== 'all') return rawDp as any;
           const tl = String(p.time_label || '');
           const hm = tl.match(/(\d{1,2}):\d{2}/);
           if (hm) {
@@ -214,10 +240,10 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
           }
           return 'all';
         })(),
-        category: String(p.category || 'entree').toLowerCase().trim(),
-        categoryName: p.category ? (p.category.charAt(0).toUpperCase() + p.category.slice(1)) : 'Entreeticket',
+        category: normCat as any,
+        categoryName: normCat === 'botteling' ? 'Festival Botteling' : (normCat.charAt(0).toUpperCase() + normCat.slice(1)),
         bookingType: bookingType,
-        location: p.location || '',
+        location: p.location || 'De Hallen Amsterdam',
         capacity: capacity,
         sold: sold,
         isSoldOut: effectiveSoldOut,
@@ -236,7 +262,23 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
       };
     });
 
-    const sortedTickets = sortTickets(parsedTickets);
+    // Deduplicate identical ticket slots (prefer record with sold > 0, then explicit status like coming-soon/sold-out)
+    const statusPriority = (t: TicketItem) => {
+      if (t.isSoldOut || t.status === 'sold-out') return 3;
+      if (t.status === 'coming-soon' || t.bookingDisabled) return 2;
+      if (t.status) return 1;
+      return 0;
+    };
+    const dedupMap = new Map<string, TicketItem>();
+    for (const t of parsedTickets) {
+      const key = `${t.category}|${t.title.toLowerCase().replace(/[^a-z0-9]/g, '')}|${t.day}|${(t.time || '').replace(/\s+/g, '')}`;
+      const existing = dedupMap.get(key);
+      if (!existing || t.sold > existing.sold || (t.sold === existing.sold && statusPriority(t) > statusPriority(existing))) {
+        dedupMap.set(key, t);
+      }
+    }
+
+    const sortedTickets = sortTickets(Array.from(dedupMap.values()));
     ticketsCache[normalizedCity] = { data: sortedTickets, timestamp: now };
     return sortedTickets;
   } catch (err) {
@@ -247,11 +289,10 @@ export async function getTickets(city: string = 'amsterdam'): Promise<TicketItem
 
 /**
  * Fetch standhouders from GHL Custom Object with automatic fallback to local dataset.
- * @param city - 'amsterdam' | 'gent' | 'amsterdam'
+ * @param city - 'amsterdam' | 'gent' | 'den_haag'
  */
 export async function getStandhouders(city: string = 'amsterdam'): Promise<ExhibitorItem[]> {
   const normalizedCity = city.toLowerCase().replace('-', '_');
-  const citySearchQuery = normalizedCity === 'amsterdam' ? 'Amsterdam' : (normalizedCity === 'gent' ? 'Gent' : (normalizedCity === 'amsterdam' ? 'Amsterdam' : normalizedCity));
   const now = Date.now();
   const cached = standsCache[normalizedCity];
 
@@ -259,44 +300,70 @@ export async function getStandhouders(city: string = 'amsterdam'): Promise<Exhib
     return cached.data;
   }
 
-  // Fallback if no API key is set
   if (!GHL_API_KEY) {
     return EXHIBITORS_AMSTERDAM;
   }
 
   try {
     const url = `${GHL_API_BASE}/objects/${GHL_STANDS_OBJECT_KEY}/records/search`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${GHL_API_KEY}`,
-        'Version': '2021-07-28',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        locationId: GHL_LOCATION_ID,
-        page: 1,
-        pageLimit: 250,
-        query: citySearchQuery,
-        searchAfter: []
-      })
-    });
+    let records: any[] = [];
 
-    if (!response.ok) {
-      console.warn(`[GHL API] Standhouders fetch for ${city} failed with status ${response.status}. Using fallback dataset.`);
-      return EXHIBITORS_AMSTERDAM;
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${GHL_API_KEY}`,
+          'Version': '2021-07-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          locationId: GHL_LOCATION_ID,
+          page: 1,
+          pageLimit: 250,
+          filters: [{ field: 'properties.festival_city', operator: 'eq', value: normalizedCity }],
+          searchAfter: []
+        })
+      });
+
+      if (response.ok) {
+        const json = await response.json();
+        records = json.customObjectRecords || json.records || [];
+      }
+    } catch (filterErr) {
+      console.warn(`[GHL API] Filtered standhouders fetch for ${city} encountered error:`, filterErr);
     }
 
-    const json = await response.json();
-    const rawRecords = json.customObjectRecords || json.records || [];
-    const records = rawRecords.filter((r: any) => {
-      const p = r.properties || r;
-      const c = (p.festival_city || p.festival_slug || '').toLowerCase();
-      return c === normalizedCity || c.includes(normalizedCity);
-    });
+    if (!Array.isArray(records) || records.length === 0) {
+      try {
+        const fallbackRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${GHL_API_KEY}`,
+            'Version': '2021-07-28',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            locationId: GHL_LOCATION_ID,
+            page: 1,
+            pageLimit: 250,
+            searchAfter: []
+          })
+        });
+        if (fallbackRes.ok) {
+          const fallbackJson = await fallbackRes.json();
+          const allRecs = fallbackJson.customObjectRecords || fallbackJson.records || [];
+          records = allRecs.filter((r: any) => {
+            const p = r.properties || r;
+            const c = String(p.festival_city || p.festival_slug || '').toLowerCase().trim();
+            return c === normalizedCity || c.includes(normalizedCity);
+          });
+        }
+      } catch (fbErr) {
+        console.warn(`[GHL API] Fallback standhouders fetch for ${city} failed:`, fbErr);
+      }
+    }
 
     if (!Array.isArray(records) || records.length === 0) {
-      console.info(`[GHL API] No standhouder records found in GHL for ${city}. Using fallback dataset.`);
       return EXHIBITORS_AMSTERDAM;
     }
 
@@ -323,7 +390,6 @@ export async function getStandhouders(city: string = 'amsterdam'): Promise<Exhib
       };
     });
 
-    // Merge with static dataset so all 28 stands remain active even if GHL only has a subset
     const ghlMap = new Map(parsedStandhouders.map(e => [e.id, e]));
     const mergedStandhouders = EXHIBITORS_AMSTERDAM.map(fallback => {
       const ghlExh = ghlMap.get(fallback.id);

@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 ---
 
-<Layout title="Mijn Account Portaal" description="Beheer uw tickets, bestellingen en gegevens voor Amsterdam Whisky Festival.">
+<Layout title="Mijn Tickets & Bestellingen" description="Bekijk en download uw e-tickets, masterclass-vouchers en bestellingen voor het Amsterdam Whisky Festival in De Hallen.">
   <!-- Fast Inline Script to set initial UI class and prevent flash -->
   <script is:inline>
     (function() {
@@ -14,9 +14,9 @@ import Footer from '../components/Footer.astro';
         var raw = localStorage.getItem('wf_auth_session') || sessionStorage.getItem('wf_auth_session');
         if (raw) {
           var p = JSON.parse(raw);
-          if (p && p.email && p.expiresAt && Date.now() <= p.expiresAt) {
+          if (p && p.email && p.resNumber && p.expiresAt && Date.now() <= p.expiresAt) {
             isAuth = true;
-          } else if (p && p.expiresAt && Date.now() > p.expiresAt) {
+          } else if (p && (!p.resNumber || (p.expiresAt && Date.now() > p.expiresAt))) {
             localStorage.removeItem('wf_auth_session');
             sessionStorage.removeItem('wf_auth_session');
           }
@@ -50,26 +50,27 @@ import Footer from '../components/Footer.astro';
 
         <form id="portal-login-form" class="login-form-body">
           <div class="form-group">
-            <label class="form-label" for="login-email">E-mailadres</label>
+            <label class="form-label" for="login-email">E-mailadres *</label>
             <input 
               type="email" 
               id="login-email" 
               class="form-input" 
-              placeholder="bijv. deondraijer@gmail.com" 
+              placeholder="naam@voorbeeld.nl" 
               required 
             />
             <span class="form-subtext">Het e-mailadres waarmee de tickets zijn besteld.</span>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="login-res-no">Ordernummer of Reservering (Optioneel)</label>
+            <label class="form-label" for="login-res-no">Ordernummer of Reservering *</label>
             <input 
               type="text" 
               id="login-res-no" 
               class="form-input" 
-              placeholder="bijv. #WF-2026-84387" 
+              placeholder="bijv. #WP-5778 of #WF-2027-84387" 
+              required 
             />
-            <span class="form-subtext">U vindt uw ordernummer in de bevestigingsmail.</span>
+            <span class="form-subtext">Verplicht ter beveiliging van uw tickets. U vindt dit nummer in uw bevestigingsmail of op uw bankafschrift.</span>
           </div>
 
           <button type="submit" id="btn-login-submit" class="btn btn-gold btn-login-submit">
@@ -81,9 +82,6 @@ import Footer from '../components/Footer.astro';
           <p class="login-footer-help">
             Nog geen tickets? <a href="/#sessies" class="tt-text-link" style="color: var(--whisky-gold-dark); font-weight: 800;">Bestel uw tickets hier</a>
           </p>
-          <button type="button" id="btn-quick-demo-login" class="btn-demo-quick">
-            Direct bekijken als voorbeeldaccount (Deon Draijer)
-          </button>
         </div>
       </div>
     </div>
@@ -96,7 +94,7 @@ import Footer from '../components/Footer.astro';
           <div class="portal-header-text-block">
             <span class="portal-tag">Bezoekers Portaal</span>
             <h1 class="portal-title" id="portal-title-name">Portaal van Deon Draijer</h1>
-            <p class="portal-subtitle" id="portal-welcome-email">Welkom in uw bezoeker omgeving · deondraijer@gmail.com</p>
+            <p class="portal-subtitle" id="portal-welcome-email">Welkom in uw bezoekersomgeving</p>
           </div>
           <button type="button" id="portal-page-logout-btn" class="btn-clean-logout" title="Uitloggen uit dit account">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -150,7 +148,7 @@ import Footer from '../components/Footer.astro';
                 </div>
 
                 <span class="scan-instructions">SCAN BIJ DE DEUR</span>
-                <span class="scan-res-hash">#WF-2026-84387-1</span>
+                <span class="scan-res-hash">#WF-2027-00001</span>
               </div>
 
               <!-- Clean Main Body -->
@@ -175,7 +173,7 @@ import Footer from '../components/Footer.astro';
                 <div class="ticket-meta-trio">
                   <div class="meta-col">
                     <span class="meta-col-label">Kaarthouder</span>
-                    <strong class="meta-col-val">Deon Draijer</strong>
+                    <strong class="meta-col-val">Bezoeker</strong>
                   </div>
                   <div class="meta-col">
                     <span class="meta-col-label">Locatie</span>
@@ -183,34 +181,16 @@ import Footer from '../components/Footer.astro';
                   </div>
                   <div class="meta-col">
                     <span class="meta-col-label">Ticket Code</span>
-                    <strong class="meta-col-val font-mono">#WF-2026-84387-1</strong>
+                    <strong class="meta-col-val font-mono">#WF-2027-00001</strong>
                   </div>
                 </div>
 
                 <!-- 3. Bottom Row: Action Buttons -->
                 <div class="ticket-actions-row">
-                  <button type="button" class="btn-ticket-download-gold" onclick="window.open('https://whiskytix-r1qq.vercel.app/api/tickets/WF-2026-84387-1/pdf?city=amsterdam&name=Deon%20Draijer&title=VIP%20Sessie%20-%20Vrijdag&time=13:00%20-%2017:00%20UUR&orderNumber=WF-2026-84387', '_blank')">
+                  <button type="button" class="btn-ticket-download-gold" disabled>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>Download E-Ticket (PDF)</span>
                   </button>
-
-                  <div class="ticket-share-wrapper">
-                    <button type="button" class="btn-ticket-share-white btn-share-trigger">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                      <span>Deel Ticket</span>
-                    </button>
-                    <div class="ticket-share-menu">
-                      <a href="https://api.whatsapp.com/send?text=*Amsterdam%20Whisky%20Festival%202027*%0AE-ticket%3A%20VIP%20Sessie%20-%20Vrijdag%0A%0AKaarthouder%3A%20Deon%20Draijer%0ATijdslot%3A%2013%3A00%20-%2017%3A00%20UUR%0ATicket%20Code%3A%20%23WF-2026-84387-1%0ALocatie%3A%20De%20Hallen%2C%20Amsterdam" target="_blank" rel="noopener noreferrer" class="share-option-link">
-                        <span>Deel via WhatsApp</span>
-                      </a>
-                      <a href="mailto:?subject=E-ticket%20voor%20Amsterdam%20Whisky%20Festival%3A%20VIP%20Sessie%20-%20Vrijdag" class="share-option-link">
-                        <span>Deel via E-mail</span>
-                      </a>
-                      <button type="button" class="share-option-link" onclick="navigator.clipboard.writeText(window.location.origin + '/ticket?id=WF-2026-84387-1&title=VIP%20Sessie%20-%20Vrijdag&name=Deon%20Draijer&time=13:00%20-%2017:00%20UUR'); alert('✓ Directe ticket link gekopieerd!');">
-                        <span>Kopieer Ticket Link</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -283,7 +263,7 @@ import Footer from '../components/Footer.astro';
               
               <div class="form-group">
                 <label class="form-label" for="profile-input-email">E-mailadres</label>
-                <input type="email" id="profile-input-email" class="form-control" value="deondraijer@gmail.com" required />
+                <input type="email" id="profile-input-email" class="form-control" value="" placeholder="naam@voorbeeld.nl" required />
               </div>
 
               <div class="form-group">
@@ -785,7 +765,7 @@ import Footer from '../components/Footer.astro';
                     <h4 class="booklet-chapter-title">I. Sessietijden</h4>
                     <ul class="booklet-list">
                       <li><strong>Zaterdag Middag:</strong> 13:00 - 17:00 (Inloop 12:30).</li>
-                      <li><strong>Zaterdag Avond:</strong> 18:30 - 22:30 (Inloop 18:00).</li>
+                      <li><strong>Zaterdag Avond:</strong> 19:00 - 23:00 (Inloop 18:30).</li>
                     </ul>
                   </div>
 
@@ -2551,7 +2531,7 @@ import Footer from '../components/Footer.astro';
     if (!orderData) {
       orderData = {
         name: "Deon Draijer",
-        email: "deondraijer@gmail.com",
+        email: "",
         items: [
           {
             id: "vip-session",
@@ -2584,7 +2564,7 @@ import Footer from '../components/Footer.astro';
     // Dynamic UI Renderer
     function updatePortalUI() {
       const userName = orderData.name || "Deon Draijer";
-      const userEmail = orderData.email || "deondraijer@gmail.com";
+      const userEmail = orderData.email || "";
 
       if (portalWelcomeEmail) {
         portalWelcomeEmail.textContent = `Welkom in uw bezoeker omgeving · ${userEmail}`;
@@ -2770,7 +2750,7 @@ import Footer from '../components/Footer.astro';
                           <a href="mailto:?subject=${mailSubject}&body=${mailBody}" class="share-option-link">
                             <span>Deel via E-mail</span>
                           </a>
-                          <button type="button" class="share-option-link" onclick="navigator.clipboard.writeText('${ticketLink}'); alert('✓ Directe ticket link gekopieerd!');">
+                          <button type="button" class="share-option-link" onclick="navigator.clipboard.writeText('${ticketLink}'); alert('Directe ticket link gekopieerd!');">
                             <span>Kopieer Ticket Link</span>
                           </button>
                         </div>
@@ -2926,7 +2906,7 @@ import Footer from '../components/Footer.astro';
                             <a href="mailto:?subject=${mailSubject}&body=${mailBody}" class="share-option-link">
                               <span>Deel via E-mail</span>
                             </a>
-                            <button type="button" class="share-option-link" onclick="navigator.clipboard.writeText('${ticketLink}'); alert('✓ Directe ticket link gekopieerd!');">
+                            <button type="button" class="share-option-link" onclick="navigator.clipboard.writeText('${ticketLink}'); alert('Directe ticket link gekopieerd!');">
                               <span>Kopieer Ticket Link</span>
                             </button>
                           </div>
@@ -2977,9 +2957,9 @@ import Footer from '../components/Footer.astro';
         const raw = localStorage.getItem('wf_auth_session') || sessionStorage.getItem('wf_auth_session');
         if (!raw) return null;
         const s = JSON.parse(raw);
-        if (s && s.email && s.expiresAt && Date.now() <= s.expiresAt) {
+        if (s && s.email && s.resNumber && s.expiresAt && Date.now() <= s.expiresAt) {
           return s;
-        } else if (s && s.expiresAt && Date.now() > s.expiresAt) {
+        } else if (s && (!s.resNumber || (s.expiresAt && Date.now() > s.expiresAt))) {
           localStorage.removeItem('wf_auth_session');
           sessionStorage.removeItem('wf_auth_session');
         }
@@ -3067,12 +3047,14 @@ import Footer from '../components/Footer.astro';
         const activeEmail = (session.email || (orderData && (orderData.email || orderData.customerEmail)) || '').trim().toLowerCase();
         if (activeResNo || activeEmail) {
           const cleanCode = (activeResNo || '').replace(/^#/, '').trim();
+          const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          const apiBase = isLocal ? 'https://whiskytix-r1qq.vercel.app' : '';
           Promise.all([
             cleanCode
-              ? fetch(`https://whiskytix-r1qq.vercel.app/api/checkout/order/${encodeURIComponent(cleanCode)}`).then((res) => (res.ok ? res.json() : null)).catch(() => null)
+              ? fetch(`${apiBase}/api/checkout/order/${encodeURIComponent(cleanCode)}`).then((res) => (res.ok ? res.json() : null)).catch(() => null)
               : Promise.resolve(null),
-            activeEmail
-              ? fetch(`https://whiskytix-r1qq.vercel.app/api/checkout/orders-by-email?email=${encodeURIComponent(activeEmail)}&festivalId=amsterdam`).then((res) => (res.ok ? res.json() : null)).catch(() => null)
+            activeEmail && cleanCode
+              ? fetch(`${apiBase}/api/checkout/orders-by-email?email=${encodeURIComponent(activeEmail)}&orderNumber=${encodeURIComponent(cleanCode)}&festivalId=amsterdam`).then((res) => (res.ok ? res.json() : null)).catch(() => null)
               : Promise.resolve(null),
           ])
             .then(([singleData, emailData]) => {
@@ -3135,6 +3117,8 @@ import Footer from '../components/Footer.astro';
 
               orderData = {
                 ...orderData,
+                status: 'paid',
+                isPaid: true,
                 name: baseOrder.customerName || orderData.name,
                 email: baseOrder.customerEmail || orderData.email,
                 phone: baseOrder.customerPhone || orderData.phone,
@@ -3164,9 +3148,15 @@ import Footer from '../components/Footer.astro';
 
         const email = loginEmailInput ? loginEmailInput.value.trim().toLowerCase() : '';
         const rawResNo = loginResInput ? loginResInput.value.trim() : '';
+        const cleanInputCode = rawResNo.replace(/^#+/, '').trim();
 
         if (!email) {
           showError('Vul een geldig e-mailadres in.');
+          return;
+        }
+
+        if (!cleanInputCode || cleanInputCode.length < 4) {
+          showError('Vul ter beveiliging van uw tickets ook uw ordernummer in (bijv. #WP-5778 of #WF-2027-... uit uw bevestigingsmail).');
           return;
         }
 
@@ -3179,39 +3169,58 @@ import Footer from '../components/Footer.astro';
         try {
           let verifiedOrder: any = null;
 
-          // 1. If order number entered, check Whiskytix API
-          if (rawResNo) {
-            const cleanCode = rawResNo.replace(/^#/, '').trim();
+          // 1. Check Whiskytix API by order number AND by email+orderNumber proof (supports #WP-... and #WF-...)
+          const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          const bases = isLocal
+            ? ['http://localhost:4000', 'https://whiskytix-r1qq.vercel.app']
+            : ['', 'https://whiskytix-r1qq.vercel.app'];
+
+          for (const b of bases) {
             try {
-              const res = await fetch(`https://whiskytix-r1qq.vercel.app/api/checkout/order/${encodeURIComponent(cleanCode)}`);
+              const res = await fetch(`${b}/api/checkout/order/${encodeURIComponent(cleanInputCode)}`);
               if (res.ok) {
                 const data = await res.json();
                 if (data && data.order) {
                   verifiedOrder = data.order;
+                  break;
                 }
               }
             } catch (err) {
-              console.warn('Whiskytix lookup niet bereikbaar, controleer lokale opslag:', err);
+              console.warn('Whiskytix lookup poging mislukt:', err);
             }
           }
 
-          // 2. Check local order storage fallback
+          if (!verifiedOrder) {
+            for (const b of bases) {
+              try {
+                const res = await fetch(`${b}/api/checkout/orders-by-email?email=${encodeURIComponent(email)}&orderNumber=${encodeURIComponent(cleanInputCode)}&festivalId=amsterdam`);
+                if (res.ok) {
+                  const data = await res.json();
+                  if (data && Array.isArray(data.orders) && data.orders.length > 0) {
+                    const paidOrders = data.orders.filter((o: any) => o.status === 'paid' || o.isPaid === true);
+                    if (paidOrders.length > 0) {
+                      verifiedOrder = paidOrders[0];
+                      break;
+                    }
+                  }
+                }
+              } catch (err) {}
+            }
+          }
+
+          // 2. Check local order storage fallback (strictly requires matching both email AND orderNumber)
           if (!verifiedOrder) {
             try {
               const localRaw = localStorage.getItem('wf_last_order');
               if (localRaw) {
                 const localData = JSON.parse(localRaw);
-                const localOrderNum = (localData.resNumber || '').replace(/^#/, '').trim().toLowerCase();
-                const searchOrderNum = rawResNo.replace(/^#/, '').trim().toLowerCase();
-                const localEmail = (localData.email || '').trim().toLowerCase();
+                const localOrderNum = (localData.resNumber || localData.orderNumber || '').replace(/^#/, '').trim().toLowerCase();
+                const searchOrderNum = cleanInputCode.toLowerCase();
+                const localEmail = (localData.email || localData.customerEmail || '').trim().toLowerCase();
 
                 const isLocalPaid = localData && (localData.status === 'paid' || localData.isPaid === true);
-                if (isLocalPaid) {
-                  if (searchOrderNum && (localOrderNum === searchOrderNum || localOrderNum.endsWith(searchOrderNum))) {
-                    verifiedOrder = localData;
-                  } else if (!searchOrderNum && localEmail === email) {
-                    verifiedOrder = localData;
-                  }
+                if (isLocalPaid && searchOrderNum && localEmail === email && (localOrderNum === searchOrderNum || localOrderNum.endsWith(searchOrderNum))) {
+                  verifiedOrder = localData;
                 }
               }
             } catch (e) {}
@@ -3267,16 +3276,18 @@ import Footer from '../components/Footer.astro';
             }));
 
             orderData = {
+              status: 'paid',
+              isPaid: true,
               name: custName,
               email: email,
               phone: verifiedOrder.customerPhone || verifiedOrder.phone || '+31 6 12345678',
               whiskyStyle: verifiedOrder.whiskyStyle || 'Single Malt Scotch',
               items: items.length > 0 ? items : [
                 {
-                  id: 'vip-session',
-                  title: 'VIP Sessie',
+                  id: 'ams-entree-zaterdagmiddag',
+                  title: 'Entree Zaterdagmiddag',
                   qty: 1,
-                  price: 79.50,
+                  price: 39.95,
                   category: 'entree'
                 }
               ],
@@ -3287,7 +3298,7 @@ import Footer from '../components/Footer.astro';
               itemsSummary: verifiedOrder.itemsSummary || '',
               resNumber: fullResNumber,
               isMember: fullResNumber.includes('WS'),
-              totalPrice: verifiedOrder.totalCents ? (verifiedOrder.totalCents / 100) : (verifiedOrder.totalPrice || 79.50)
+              totalPrice: verifiedOrder.totalCents ? (verifiedOrder.totalCents / 100) : (verifiedOrder.totalPrice || 39.95)
             };
 
             localStorage.setItem('wf_last_order', JSON.stringify(orderData));
@@ -3302,30 +3313,7 @@ import Footer from '../components/Footer.astro';
           }
 
           // If no order was verified:
-          // Check if demo email was used
-          if (email === 'deondraijer@gmail.com') {
-            const sessionData = {
-              email: 'deondraijer@gmail.com',
-              resNumber: rawResNo || '#WF-2027-84387',
-              name: 'Deon Draijer',
-              timestamp: Date.now(),
-              expiresAt: Date.now() + SESSION_TTL
-            };
-            localStorage.setItem('wf_auth_session', JSON.stringify(sessionData));
-            localStorage.removeItem('wf_user_logged_out');
-
-            const cleanUrl = window.location.pathname;
-            window.history.replaceState({}, '', cleanUrl);
-            checkAuthAndRender();
-            window.dispatchEvent(new Event('storage'));
-            return;
-          }
-
-          if (rawResNo) {
-            showError(`Geen bestelling gevonden voor ordernummer "${rawResNo}". Controleer uw e-mailadres en ordernummer.`);
-          } else {
-            showError(`Geen actieve bestellingen gevonden voor "${email}". Vul ook uw ordernummer in.`);
-          }
+          showError(`Geen voltooide bestelling gevonden voor e-mailadres "${email}" en ordernummer "${rawResNo}". Controleer uw gegevens uit de bevestigingsmail.`);
         } catch (submitErr) {
           console.error('Inloggen fout:', submitErr);
           showError('Er is een onverwachte fout opgetreden bij het inloggen. Probeer het opnieuw.');
@@ -3335,47 +3323,6 @@ import Footer from '../components/Footer.astro';
             loginSubmitBtn.innerHTML = originalBtnText;
           }
         }
-      });
-    }
-
-    if (demoLoginBtn) {
-      demoLoginBtn.addEventListener('click', () => {
-        hideError();
-        localStorage.removeItem('wf_user_logged_out');
-        const demoSession = {
-          email: 'deondraijer@gmail.com',
-          resNumber: '#WF-2027-84387',
-          name: 'Deon Draijer',
-          timestamp: Date.now(),
-          expiresAt: Date.now() + SESSION_TTL
-        };
-        localStorage.setItem('wf_auth_session', JSON.stringify(demoSession));
-
-        orderData = {
-          name: 'Deon Draijer',
-          email: 'deondraijer@gmail.com',
-          phone: '+31 6 12345678',
-          whiskyStyle: 'Single Malt Scotch',
-          items: [
-            {
-              id: 'vip-session',
-              title: 'VIP Sessie',
-              qty: 1,
-              price: 79.50,
-              category: 'entree'
-            }
-          ],
-          resNumber: '#WF-2027-84387',
-          isMember: true,
-          totalPrice: 79.50
-        };
-        localStorage.setItem('wf_last_order', JSON.stringify(orderData));
-
-        const cleanUrl = window.location.pathname;
-        window.history.replaceState({}, '', cleanUrl);
-
-        checkAuthAndRender();
-        window.dispatchEvent(new Event('storage'));
       });
     }
 

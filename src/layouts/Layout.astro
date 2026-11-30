@@ -14,17 +14,23 @@ interface Props {
 const { 
   title, 
   description, 
-  image = "/assets/whisky-fest-og.jpg", 
+  image = "/Afbeeldingen/Fotos/WFA2026-MilouvanderWillPhotography-105.jpg", 
   canonicalUrl = Astro.url.href, 
   type = "website" 
 } = Astro.props;
+
+const siteOrigin = Astro.site ? Astro.site.origin : "https://www.whiskyfest.nl";
+const fullTitle = title.includes("Amsterdam Whisky Festival") || title.includes("Whisky Fest Amsterdam")
+  ? title
+  : `${title} | Amsterdam Whisky Festival`;
+const ogImageUrl = image.startsWith("http") ? image : `${siteOrigin}${image.startsWith("/") ? "" : "/"}${image}`;
 
 // Dynamic JSON-LD Structured Data Schema for search engine rich results
 const eventSchema = {
   "@context": "https://schema.org",
   "@type": "Festival",
   "name": "Amsterdam Whisky Festival 2027",
-  "description": "Het bekendste en meest sfeervolle whisky festival van Amsterdam. Proef honderden whisky's, volg exclusieve masterclasses en geniet van de sfeer in De Hallen Amsterdam.",
+  "description": "Het meest sfeervolle whiskyfestival van Amsterdam. Proef honderden whisky's, volg exclusieve masterclasses en geniet van de sfeer in De Hallen Amsterdam.",
   "startDate": "2027-01-16T13:00:00+01:00",
   "endDate": "2027-01-16T23:00:00+01:00",
   "eventStatus": "https://schema.org/EventScheduled",
@@ -41,22 +47,22 @@ const eventSchema = {
     }
   },
   "image": [
-    "https://www.whiskyfestival.nl/assets/whisky-fest-og.jpg"
+    ogImageUrl
   ],
   "offers": {
     "@type": "AggregateOffer",
-    "url": "https://www.whiskyfestival.nl/bestellen",
+    "url": "https://www.whiskyfest.nl/#sessies",
     "priceCurrency": "EUR",
-    "lowPrice": "55.00",
-    "highPrice": "79.50",
-    "offerCount": "2",
+    "lowPrice": "39.95",
+    "highPrice": "82.50",
+    "offerCount": "3",
     "availability": "https://schema.org/InStock",
     "validFrom": "2026-05-01"
   },
   "organizer": {
     "@type": "Organization",
-    "name": "Highland Consultancy",
-    "url": "https://www.whiskyfestival.nl",
+    "name": "Amsterdam Whisky Festival",
+    "url": "https://www.whiskyfest.nl",
     "email": "info@whiskyfest.nl"
   }
 };
@@ -65,9 +71,9 @@ const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "Amsterdam Whisky Festival",
-  "alternateName": "Whisky Fest",
-  "url": "https://www.whiskyfestival.nl",
-  "logo": "https://www.whiskyfestival.nl/assets/logo.png",
+  "alternateName": "Whisky Fest Amsterdam",
+  "url": "https://www.whiskyfest.nl",
+  "logo": "https://www.whiskyfest.nl/favicon.svg",
   "contactPoint": {
     "@type": "ContactPoint",
     "telephone": "",
@@ -87,34 +93,46 @@ const orgSchema = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2027" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2027" />
+    <meta name="theme-color" content="#8c0223" />
     <meta name="generator" content={Astro.generator} />
     
     <!-- Primary Meta Tags -->
-    <title>{title} | Amsterdam Whisky Festival</title>
-    <meta name="title" content={`${title} | Amsterdam Whisky Festival`} />
+    <title>{fullTitle}</title>
+    <meta name="title" content={fullTitle} />
     <meta name="description" content={description} />
+    <meta name="keywords" content="Amsterdam Whisky Festival, Whisky Fest Amsterdam, De Hallen Amsterdam, whisky proeverij, whisky masterclasses, whisky tickets 2027" />
+    <meta name="author" content="Amsterdam Whisky Festival" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonicalUrl} />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content={type} />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:site_name" content="Amsterdam Whisky Festival" />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:title" content={`${title} | Amsterdam Whisky Festival`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Amsterdam Whisky Festival - De Hallen Amsterdam" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalUrl} />
-    <meta property="twitter:title" content={`${title} | Amsterdam Whisky Festival`} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Load Google Fonts (Plus Jakarta Sans and Rye as fallback display) -->
+    <!-- Preload self-hosted Bourbon display font -->
+    <link rel="preload" href="/fonts/bourbon-rough-n4.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Load Google Fonts (Plus Jakarta Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Rye&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet" />
 
     <!-- Adobe Fonts integration -->
     <link rel="stylesheet" href="https://use.typekit.net/ppq2zvf.css">
@@ -183,7 +201,7 @@ const orgSchema = {
       }
 
       .dock-inner:hover {
-        outline-color: #1e6b48;
+        outline-color: #8c0223;
         box-shadow: 
           0 8px 24px rgba(30, 28, 26, 0.28),
           0 0 14px rgba(202, 172, 142, 0.3);
@@ -206,7 +224,7 @@ const orgSchema = {
 
       .social-dock-link:hover {
         color: #ffffff;
-        background: #1e6b48;
+        background: #8c0223;
         transform: translateY(-2px) scale(1.1);
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
       }
@@ -247,6 +265,559 @@ const orgSchema = {
     </style>
 
     <!-- Global Mobile Bottom Sheet Cart Drawer -->
-    <MobileCartDrawer />
+    <MobileCartDrawer city="amsterdam" />
+
+    <!-- Real-time Live Catalog & Standhouder Sync (Edge-cached via same-origin /api/catalog) -->
+    <script is:inline>
+      (function initRealtimeGhlSync() {
+        var GHL_API_BASE = 'https://services.leadconnectorhq.com';
+        var GHL_API_KEY = 'pit-150d6114-ac2c-4cf7-9d5c-ffc20499c790';
+        var GHL_LOCATION_ID = '1OZ9uxIBFoxwbheVC5iN';
+
+        function fetchFromEdgeCatalog() {
+          var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          var primaryUrl = isLocal ? 'https://whiskytix-r1qq.vercel.app/api/catalog?city=amsterdam' : '/api/catalog?city=amsterdam';
+          var fallbackUrl = 'https://whiskytix-r1qq.vercel.app/api/catalog?city=amsterdam';
+
+          function parseCatalogResponse(res) {
+            if (!res.ok) throw new Error('Catalog status ' + res.status);
+            return res.json();
+          }
+
+          return fetch(primaryUrl)
+            .then(parseCatalogResponse)
+            .catch(function() {
+              if (primaryUrl === fallbackUrl) return null;
+              return fetch(fallbackUrl).then(parseCatalogResponse);
+            })
+            .then(function(catData) {
+              if (!catData || !Array.isArray(catData.items) || catData.items.length === 0) {
+                return [];
+              }
+              var mapped = catData.items.map(function(item) {
+                var rawStatus = String(item.statusText || '').toLowerCase().trim();
+                var statusBadge = '';
+                if (rawStatus === 'concept (verborgen)' || rawStatus === 'hidden') {
+                  statusBadge = 'hidden';
+                } else if (rawStatus === 'comingsoon' || rawStatus === 'coming-soon' || rawStatus === 'coming_soon') {
+                  statusBadge = 'coming-soon';
+                } else if (item.isSoldOut) {
+                  statusBadge = 'sold-out';
+                }
+                var rawCat = String(item.rawCategory || item.category || 'masterclass').toLowerCase().trim();
+                var normCat = rawCat === 'special' ? 'botteling' : rawCat;
+                return {
+                  id: item.id,
+                  properties: {
+                    title: item.title,
+                    price: item.originalPriceEur,
+                    capacity: item.capacity || 0,
+                    sold: item.sold || 0,
+                    is_sold_out: Boolean(item.isSoldOut),
+                    status_badge: statusBadge,
+                    day: item.day || 'zaterdag',
+                    daypart: item.daypart || 'all',
+                    date_label: item.dateStr || 'Zaterdag 16 Jan 2027',
+                    time_label: item.timeStr || '',
+                    category: normCat,
+                    location: item.location || 'De Hallen Amsterdam',
+                    ticket_description: item.description || item.extra || '',
+                    ambassador_name: item.ambassadorName || '',
+                    ambassador_title: item.ambassadorTitle || '',
+                    ambassador_bio: item.ambassadorBio || '',
+                    duration: item.duration || '',
+                    booking_type: item.bookingType || '',
+                    tasting_lineup: item.tastingLineup || []
+                  }
+                };
+              });
+
+              // Deduplicate identical slots (prefer record with sold > 0, then explicit status like coming-soon/sold-out)
+              function statusPriority(rec) {
+                var p = rec.properties || {};
+                var b = String(p.status_badge || '').toLowerCase();
+                if (p.is_sold_out || b === 'sold-out') return 3;
+                if (b === 'coming-soon') return 2;
+                if (b && b !== 'none') return 1;
+                return 0;
+              }
+              var dedupMap = {};
+              mapped.forEach(function(rec) {
+                var p = rec.properties;
+                var key = (p.category || '') + '|' + String(p.title || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + (p.day || '') + '|' + String(p.time_label || '').replace(/\s+/g, '');
+                var existing = dedupMap[key];
+                if (!existing || (p.sold || 0) > (existing.properties.sold || 0) || ((p.sold || 0) === (existing.properties.sold || 0) && statusPriority(rec) > statusPriority(existing))) {
+                  dedupMap[key] = rec;
+                }
+              });
+              return Object.keys(dedupMap).map(function(k) { return dedupMap[k]; });
+            });
+        }
+
+        var lastTicketSyncAt = 0;
+        function syncLiveTickets(force) {
+          var now = Date.now();
+          if (!force && lastTicketSyncAt > 0 && now - lastTicketSyncAt < 20000) return;
+          lastTicketSyncAt = now;
+          fetchFromEdgeCatalog()
+          .then(function(catalogRecords) {
+            return Array.isArray(catalogRecords) ? catalogRecords : [];
+          })
+          .catch(function() {
+            return [];
+          })
+          .then(function(records) {
+            if (!Array.isArray(records) || records.length === 0) return;
+
+            window.__LIVE_GHL_TICKETS__ = records;
+            var matchedCards = new Set();
+            var matchedRows = new Set();
+
+            records.forEach(function(r) {
+              var p = r.properties || r;
+              var rawTitle = p.title || '';
+              var badge = String(p.status_badge || '').toLowerCase().trim();
+              if (badge === 'hidden' || badge === 'concept' || badge === 'draft') return;
+              if (rawTitle.toLowerCase().indexOf('nog niet bekend') !== -1 || rawTitle.toLowerCase().indexOf('programma volgt') !== -1) return;
+              var isComingSoon = badge === 'coming-soon' || badge === 'comingsoon' || badge === 'coming_soon';
+              var cleanTitle = rawTitle.replace(/\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*[-–—]\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*(?:uur)?/gi, '').trim();
+              var priceNum = typeof p.price === 'number' ? p.price : (parseFloat(p.price) || parseFloat(p.ticket_price) || 0);
+              var capacity = parseInt(p.capacity, 10) || 0;
+              var sold = parseInt(p.sold, 10) || 0;
+              var rawSoldOut = p.is_sold_out === true || p.is_sold_out === 'true' || p.is_sold_out === '1' || p.is_sold_out === 'ja' || p.is_sold_out === 'yes';
+              var isSoldOut = rawSoldOut || (capacity > 0 && sold >= capacity);
+
+              var rawDay = (p.day || '').toLowerCase().trim();
+              var dateLabel = String(p.date_label || 'Zaterdag 16 Jan 2027').replace(/\b2026\b/g, '2027');
+              var timeLabel = p.time_label || '';
+              var day = rawDay;
+              if (!day || day === 'all') {
+                if (dateLabel.toLowerCase().includes('vrijdag')) day = 'vrijdag';
+                else if (dateLabel.toLowerCase().includes('zaterdag')) day = 'zaterdag';
+                else if (dateLabel.toLowerCase().includes('zondag')) day = 'zondag';
+                else day = 'zaterdag';
+              }
+
+              var daypart = (p.daypart || '').toLowerCase().trim();
+              if (!daypart || daypart === 'all') {
+                var hourMatch = timeLabel.match(/(\d{1,2}):\d{2}/);
+                if (hourMatch) {
+                  var startHour = parseInt(hourMatch[1], 10);
+                  if (startHour < 12) daypart = 'ochtend';
+                  else if (startHour < 18) daypart = 'middag';
+                  else daypart = 'avond';
+                } else {
+                  daypart = 'all';
+                }
+              }
+
+              var category = (p.category || '').toLowerCase().trim() || 'masterclass';
+              if (category === 'special') category = 'botteling';
+              var bookingType = (p.booking_type || '').toLowerCase().trim();
+
+              var cleanDate = dateLabel;
+              if (cleanDate.toLowerCase().includes('zaterdag') && (cleanDate.includes('16') || cleanDate.toLowerCase().includes('16 jan'))) {
+                cleanDate = 'ZATERDAG 16 JAN';
+              } else {
+                cleanDate = cleanDate.replace(/ 202[67]/g, '').toUpperCase();
+              }
+
+              var cleanTime = timeLabel;
+              if (cleanTime && !cleanTime.toLowerCase().includes('uur') && !cleanTime.toLowerCase().includes('dag')) {
+                cleanTime = cleanTime + ' uur';
+              }
+
+              var cleanLoc = (p.location || '')
+                .replace(/\s*\(De Hallen Amsterdam\)/gi, '')
+                .trim();
+              var accessText = category === 'entree' ? '1 PERSOON' :
+                category === 'botteling' ? '1 FLES (70CL)' :
+                (cleanLoc ? cleanLoc.toUpperCase() : 'DE HALLEN AMSTERDAM');
+
+              // Sync in-memory tickets array
+              var ticketsStore = Array.isArray(window.amsterdamTicketsData) ? window.amsterdamTicketsData : (Array.isArray(window.denHaagTicketsData) ? window.denHaagTicketsData : null);
+              if (ticketsStore) {
+                var existingIdx = ticketsStore.findIndex(function(t) { return t.id === r.id; });
+                var ticketObj = {
+                  id: r.id,
+                  title: cleanTitle,
+                  price: priceNum,
+                  capacity: capacity,
+                  sold: sold,
+                  date: dateLabel || cleanDate,
+                  time: cleanTime,
+                  day: day,
+                  daypart: daypart,
+                  category: category,
+                  bookingType: bookingType,
+                  bookingDisabled: isComingSoon || undefined,
+                  status: isComingSoon ? 'coming-soon' : (isSoldOut ? 'sold-out' : undefined),
+                  duration: p.duration || p.session_duration || '',
+                  location: p.location || 'De Hallen Amsterdam',
+                  isSoldOut: isSoldOut,
+                  description: p.ticket_description || p.description || '',
+                  extra: p.ticket_description || p.description || '',
+                  ambassadorName: p.ambassador_name || '',
+                  ambassadorTitle: p.ambassador_title || '',
+                  ambassadorBio: p.ambassador_bio || '',
+                  tastingLineup: p.tasting_lineup ? (Array.isArray(p.tasting_lineup) ? p.tasting_lineup : String(p.tasting_lineup).split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(Boolean)) : []
+                };
+                if (existingIdx !== -1) {
+                  ticketsStore[existingIdx] = Object.assign(ticketsStore[existingIdx], ticketObj);
+                } else {
+                  ticketsStore.push(ticketObj);
+                }
+              }
+
+              // 1. Homepage ticket stubs (strict ID-first matching)
+              var cardFound = false;
+              var allCards = document.querySelectorAll('.ticket-stub');
+              allCards.forEach(function(card) {
+                var cardId = card.getAttribute('data-ticket-id');
+                var cardTitle = (card.getAttribute('data-title') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                var matchKey = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
+                var isGhlCardId = Boolean(cardId && /^[a-f0-9]{20,30}$/i.test(cardId));
+                var isMatch = isGhlCardId
+                  ? (cardId === r.id)
+                  : ((cardId && cardId === r.id) || (cardTitle && matchKey && cardTitle === matchKey && card.getAttribute('data-day') === day && card.getAttribute('data-time') === cleanTime));
+
+                if (isMatch) {
+                  cardFound = true;
+                  matchedCards.add(card);
+                  card.setAttribute('data-ticket-id', r.id);
+                  card.setAttribute('data-title', cleanTitle);
+                  card.setAttribute('data-price', String(priceNum));
+                  card.setAttribute('data-soldout', isSoldOut ? 'true' : 'false');
+                  if (day) card.setAttribute('data-day', day);
+                  if (daypart) card.setAttribute('data-daypart', daypart);
+                  if (category) card.setAttribute('data-category', category);
+                  card.setAttribute('data-date', dateLabel || cleanDate);
+                  card.setAttribute('data-time', cleanTime);
+
+                  var infoTrigger = card.querySelector('.btn-mc-info-trigger');
+                  if (infoTrigger) {
+                    infoTrigger.setAttribute('data-mc-id', r.id);
+                  }
+
+                  var catEyebrowMap = {
+                    entree: 'ENTREETICKET',
+                    masterclass: 'MASTERCLASS',
+                    botteling: 'FESTIVAL BOTTELING',
+                    warehouse: 'WAREHOUSE TASTING',
+                    vatenmaken: 'WORKSHOP'
+                  };
+                  var eyebrowEl = card.querySelector('.ticket-fest-subtitle');
+                  if (eyebrowEl && catEyebrowMap[category]) {
+                    eyebrowEl.textContent = catEyebrowMap[category];
+                  }
+
+                  var titleEl = card.querySelector('.ticket-title');
+                  if (titleEl) {
+                    var mainTxt = cleanTitle;
+                    var subTxt = '';
+                    if (category === 'entree') {
+                      var vipM = cleanTitle.match(/^(VIP\s*Sessie)\s*[-–—]\s*(.+)$/i);
+                      var entreeM = cleanTitle.match(/^Entree\s+(.+)$/i);
+                      if (vipM) {
+                        mainTxt = vipM[2].trim();
+                        subTxt = 'VIP Sessie';
+                      } else if (entreeM) {
+                        mainTxt = entreeM[1].trim();
+                        subTxt = 'Reguliere sessie';
+                      }
+                    } else {
+                      var tSplit = cleanTitle.match(/^(.+?)(?:\s+[-–—]\s+|:\s+)(.+)$/);
+                      if (tSplit) {
+                        mainTxt = tSplit[1].trim();
+                        subTxt = tSplit[2].trim();
+                      }
+                    }
+                    titleEl.textContent = '';
+                    var mainSpan = document.createElement('span');
+                    mainSpan.className = 'ticket-title-main';
+                    mainSpan.textContent = mainTxt;
+                    titleEl.appendChild(mainSpan);
+                    if (subTxt) {
+                      var subSpan = document.createElement('span');
+                      subSpan.className = 'ticket-title-sub';
+                      subSpan.textContent = subTxt;
+                      titleEl.appendChild(subSpan);
+                    }
+                    titleEl.setAttribute('title', cleanTitle);
+                  }
+
+                  var priceParts = priceNum.toFixed(2).split('.');
+                  var priceValEl = card.querySelector('.price-val');
+                  var priceCentsEl = card.querySelector('.price-cents');
+                  if (priceValEl) priceValEl.textContent = priceParts[0];
+                  if (priceCentsEl) priceCentsEl.textContent = ',' + priceParts[1];
+
+                  var metaCols = card.querySelectorAll('.ticket-meta-grid .meta-col');
+                  if (metaCols.length >= 1) {
+                    var dateVal = metaCols[0].querySelector('.meta-col-val');
+                    if (dateVal && cleanDate) dateVal.textContent = cleanDate;
+                  }
+                  if (metaCols.length >= 2) {
+                    var timeVal = metaCols[1].querySelector('.meta-col-val');
+                    if (timeVal && cleanTime) timeVal.textContent = cleanTime;
+                  }
+                  if (metaCols.length >= 3) {
+                    var locVal = metaCols[2].querySelector('.meta-col-val');
+                    if (locVal && accessText) locVal.textContent = accessText;
+                  }
+
+                  if (isSoldOut) {
+                    card.classList.add('ticket-sold-out');
+                    card.setAttribute('data-soldout', 'true');
+                    var qtySel = card.querySelector('.qty-selector:not(.iws-member-qty-selector)');
+                    if (qtySel) {
+                      var soldBox = card.querySelector('.sold-out-box');
+                      if (!soldBox) {
+                        var newSold = document.createElement('div');
+                        newSold.className = 'sold-out-box';
+                        newSold.innerHTML = '<span class="sold-out-text">UITVERKOCHT</span>';
+                        qtySel.replaceWith(newSold);
+                      }
+                    }
+                    if (category === 'entree') {
+                      var stubEnd = card.querySelector('.ticket-stub-end');
+                      if (stubEnd && !stubEnd.querySelector('.iws-stub-unlock-btn')) {
+                        var unlockBtn = document.createElement('button');
+                        unlockBtn.type = 'button';
+                        unlockBtn.className = 'iws-stub-unlock-btn js-open-iws-unlock';
+                        unlockBtn.innerHTML = 'IWS-lid? Bestel hier &rarr;';
+                        stubEnd.appendChild(unlockBtn);
+
+                        var inlineForm = document.createElement('div');
+                        inlineForm.className = 'iws-stub-inline-form';
+                        inlineForm.style.display = 'none';
+                        inlineForm.innerHTML = '<input type="text" class="iws-stub-input" placeholder="Lidnr. (bijv. 271)" aria-label="IWS Lidnummer" /><button type="button" class="iws-stub-submit-btn">OK</button>';
+                        stubEnd.appendChild(inlineForm);
+
+                        var fb = document.createElement('p');
+                        fb.className = 'iws-stub-feedback';
+                        fb.style.display = 'none';
+                        stubEnd.appendChild(fb);
+                      }
+                      if (stubEnd && !stubEnd.querySelector('.iws-member-qty-selector')) {
+                        var iwsSel = document.createElement('div');
+                        iwsSel.className = 'qty-selector iws-member-qty-selector';
+                        iwsSel.innerHTML = '<button type="button" class="qty-btn minus-btn" data-action="minus" aria-label="Aantal verlagen">&minus;</button><span class="qty-val" id="qty-' + r.id + '">0</span><button type="button" class="qty-btn plus-btn" data-action="plus" aria-label="Aantal verhogen">&plus;</button>';
+                        stubEnd.appendChild(iwsSel);
+                      }
+                    }
+                  } else if (isComingSoon) {
+                    card.classList.remove('ticket-sold-out');
+                    card.setAttribute('data-soldout', 'false');
+                    var activeQty = card.querySelector('.qty-selector:not(.iws-member-qty-selector)');
+                    if (activeQty && !card.querySelector('.coming-soon-box')) {
+                      var csBox = document.createElement('div');
+                      csBox.className = 'coming-soon-box';
+                      csBox.innerHTML = '<span class="coming-soon-text">BINNENKORT</span>';
+                      activeQty.replaceWith(csBox);
+                    }
+                  } else {
+                    card.classList.remove('ticket-sold-out');
+                    card.setAttribute('data-soldout', 'false');
+                    var existingSoldBox = card.querySelector('.sold-out-box');
+                    if (existingSoldBox && !card.querySelector('.qty-selector:not(.iws-member-qty-selector)')) {
+                      var restoredQty = document.createElement('div');
+                      restoredQty.className = 'qty-selector';
+                      restoredQty.innerHTML = '<button type="button" class="qty-btn minus-btn" data-action="minus" aria-label="Aantal verlagen" disabled>&minus;</button><span class="qty-val" id="qty-' + r.id + '">0</span><button type="button" class="qty-btn plus-btn" data-action="plus" aria-label="Aantal verhogen">&plus;</button>';
+                      existingSoldBox.replaceWith(restoredQty);
+                    }
+                  }
+                }
+              });
+
+              // 2. Programma rows sync
+              if (category === 'entree' || category === 'standhouders' || category === 'standhouder') {
+                return;
+              }
+
+              // 2a. Botteling rows in #pane-bottelingen
+              if (category === 'botteling') {
+                var botRows = document.querySelectorAll('#pane-bottelingen .agenda-row-item');
+                botRows.forEach(function(bRow) {
+                  var bBtn = bRow.querySelector('.btn-table-buy');
+                  var bDetailsBtn = bRow.querySelector('.btn-trigger-details');
+                  var bRowId = bRow.getAttribute('data-ticket-id') || (bBtn ? bBtn.getAttribute('data-ticket-id') : '');
+                  if (bRowId === r.id) {
+                    matchedRows.add(bRow);
+                    var bName = bRow.querySelector('.item-name');
+                    if (bName) bName.textContent = cleanTitle;
+                    var bSpec = bRow.querySelector('.speaker-name');
+                    if (bSpec && capacity > 0) {
+                      bSpec.textContent = 'Single Cask Edition \u2022 Gelimiteerde Oplage (' + capacity + ' flessen)';
+                    }
+                    var bPrice = bRow.querySelector('.item-price');
+                    if (bPrice) bPrice.textContent = '\u20ac ' + priceNum.toFixed(2).replace('.', ',');
+                    if (bBtn) {
+                      bBtn.setAttribute('data-ticket-id', r.id);
+                      bBtn.setAttribute('data-title', cleanTitle);
+                      if (isSoldOut) {
+                        bBtn.className = 'btn btn-gold btn-table-buy sold-out';
+                        bBtn.disabled = true;
+                        bBtn.textContent = 'Uitverkocht';
+                      } else {
+                        bBtn.className = 'btn btn-gold btn-table-buy';
+                        bBtn.disabled = false;
+                        bBtn.textContent = '+ Reserveer';
+                      }
+                    }
+                    if (bDetailsBtn) {
+                      bDetailsBtn.setAttribute('data-ticket-id', r.id);
+                      bDetailsBtn.setAttribute('data-title', cleanTitle);
+                      bDetailsBtn.setAttribute('data-price', '\u20ac ' + priceNum.toFixed(2).replace('.', ','));
+                      if (p.ticket_description || p.description) {
+                        bDetailsBtn.setAttribute('data-desc', p.ticket_description || p.description);
+                      }
+                    }
+                  }
+                });
+                return;
+              }
+
+              var cleanAgendaTime = timeLabel.replace(/\s*uur/gi, '').replace(/\s*-\s*/g, ' \u2013 ').trim();
+              var allRows = document.querySelectorAll('.agenda-row-item');
+              allRows.forEach(function(row) {
+                var btn = row.querySelector('.btn-table-buy');
+                var detailsBtn = row.querySelector('.btn-trigger-details');
+                var rowId = row.getAttribute('data-ticket-id') || (btn ? btn.getAttribute('data-ticket-id') : '');
+                var rowTitle = (row.querySelector('.item-name')?.textContent || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                var matchKey = cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '');
+                var rowTimeVal = (row.querySelector('.item-time-val')?.textContent || '').trim();
+                var cleanTimeStart = cleanTime ? cleanTime.split(/[-–]/)[0].replace(/[^0-9:]/g, '').trim() : '';
+                var rowTimeStart = rowTimeVal ? rowTimeVal.split(/[-–]/)[0].replace(/[^0-9:]/g, '').trim() : '';
+                var timeMatches = !cleanTimeStart || !rowTimeStart || cleanTimeStart === rowTimeStart || cleanTime.indexOf(rowTimeStart) !== -1 || rowTimeVal.indexOf(cleanTimeStart) !== -1;
+
+                var isGhlRowId = Boolean(rowId && /^[a-f0-9]{20,30}$/i.test(rowId));
+                var isIdMatch = Boolean(rowId && rowId === r.id);
+                var isTitleMatch = Boolean(rowTitle && matchKey && (rowTitle === matchKey || rowTitle.indexOf(matchKey) !== -1 || matchKey.indexOf(rowTitle) !== -1));
+
+                var isMatch = isGhlRowId ? isIdMatch : (isIdMatch || (isTitleMatch && timeMatches));
+                if (isMatch) {
+                  matchedRows.add(row);
+                  row.setAttribute('data-ticket-id', r.id);
+                  var nameEl = row.querySelector('.item-name');
+                  if (nameEl) nameEl.textContent = cleanTitle;
+                  var timeEl = row.querySelector('.item-time-val');
+                  if (timeEl && cleanAgendaTime) timeEl.textContent = cleanAgendaTime;
+                  var priceEl = row.querySelector('.item-price');
+                  if (priceEl) priceEl.textContent = '\u20ac ' + priceNum.toFixed(2).replace('.', ',');
+                  if (btn) {
+                    btn.setAttribute('data-ticket-id', r.id);
+                    btn.setAttribute('data-title', cleanTitle);
+                    btn.setAttribute('data-price', String(priceNum));
+                    if (isSoldOut) {
+                      btn.className = 'btn btn-gold btn-table-buy sold-out';
+                      btn.disabled = true;
+                      btn.textContent = 'Uitverkocht';
+                    } else if (isComingSoon) {
+                      btn.className = 'btn btn-gold btn-table-buy sold-out';
+                      btn.disabled = true;
+                      btn.textContent = 'Binnenkort';
+                    } else {
+                      btn.className = 'btn btn-gold btn-table-buy';
+                      btn.disabled = false;
+                      btn.textContent = '+ Bestel';
+                    }
+                  }
+                  if (detailsBtn) {
+                    detailsBtn.setAttribute('data-ticket-id', r.id);
+                    detailsBtn.setAttribute('data-title', cleanTitle);
+                    detailsBtn.setAttribute('data-price', '\u20ac ' + priceNum.toFixed(2).replace('.', ','));
+                  }
+                }
+              });
+            });
+
+            // Re-apply active filters on the homepage
+            if (typeof window.__applyTicketFilters === 'function') {
+              window.__applyTicketFilters();
+            }
+
+            // Dispatch global tickets updated event
+            window.dispatchEvent(new CustomEvent('ghl:tickets-updated', { detail: records }));
+          })
+          .catch(function() {
+            // Silently fall back to pre-rendered HTML
+          });
+        }
+
+        function syncLiveStands() {
+          fetch(GHL_API_BASE + '/objects/custom_objects.festival_standhouders/records/search', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + GHL_API_KEY,
+              'Version': '2021-07-28',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              locationId: GHL_LOCATION_ID,
+              page: 1,
+              pageLimit: 250,
+              filters: [{ field: 'properties.festival_city', operator: 'eq', value: 'amsterdam' }],
+              searchAfter: []
+            })
+          })
+          .then(function(res) {
+            if (!res.ok) return null;
+            return res.json();
+          })
+          .then(function(data) {
+            var records = (data && (data.customObjectRecords || data.records)) || [];
+            if (records.length === 0) {
+              return fetch(GHL_API_BASE + '/objects/custom_objects.festival_standhouders/records/search', {
+                method: 'POST',
+                headers: {
+                  'Authorization': 'Bearer ' + GHL_API_KEY,
+                  'Version': '2021-07-28',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  locationId: GHL_LOCATION_ID,
+                  page: 1,
+                  pageLimit: 250,
+                  searchAfter: []
+                })
+              })
+              .then(function(fbRes) { return fbRes.ok ? fbRes.json() : null; })
+              .then(function(fbData) {
+                var allRecs = (fbData && (fbData.customObjectRecords || fbData.records)) || [];
+                return allRecs.filter(function(r) {
+                  var p = r.properties || r;
+                  var c = String(p.festival_city || '').toLowerCase().trim();
+                  return c === 'amsterdam' || c.indexOf('amsterdam') !== -1;
+                });
+              });
+            }
+            return records;
+          })
+          .then(function(records) {
+            if (!Array.isArray(records) || records.length === 0) return;
+            window.__LIVE_GHL_STANDS__ = records;
+            window.dispatchEvent(new CustomEvent('ghl:stands-updated', { detail: records }));
+          })
+          .catch(function() {});
+        }
+
+        function syncAll() {
+          syncLiveTickets(true);
+          var path = (window.location.pathname || '').toLowerCase();
+          if (path.indexOf('standhouder') !== -1 || path.indexOf('kaart') !== -1) {
+            syncLiveStands();
+          }
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', syncAll);
+        } else {
+          syncAll();
+        }
+        window.addEventListener('focus', function() { syncLiveTickets(false); });
+        setInterval(function() { syncLiveTickets(false); }, 60000);
+      })();
+    </script>
   </body>
 </html>

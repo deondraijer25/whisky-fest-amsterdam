@@ -42,23 +42,44 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
 
       <!-- Empty Cart Notice -->
       <div class="sheet-empty-state" id="sheet-cart-empty" style="display: none;">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8c0223" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8C7853" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
         <p style="font-weight: 800; color: #171614; margin: 0.5rem 0 0.2rem; font-family: var(--font-sans);">Uw winkelmandje is nog leeg</p>
-        <span style="font-size: 0.85rem; color: #665C54;">Kies een sessie of masterclass om te beginnen.</span>
+        <span style="font-size: 0.85rem; color: #665C54;">Kies een sessie of botteling om te beginnen.</span>
       </div>
 
       <!-- Cart Summary Footer -->
       <div class="sheet-footer" id="sheet-cart-footer">
+        <div class="sheet-promo-box" style="margin-bottom: 0.35rem;">
+          <div style="display: flex; gap: 0.4rem; align-items: center;">
+            <input
+              type="text"
+              id="sheet-promo-input"
+              placeholder="Kortingscode of IWS-lidnr."
+              aria-label="Kortingscode of IWS-lidnummer"
+              style="flex: 1; min-width: 0; height: 36px; padding: 0 0.65rem; border: 1.5px solid #D5C8B8; border-radius: 6px; font-size: 0.8rem; font-family: var(--font-sans, sans-serif); background: #FFFFFF; color: #171614; text-transform: uppercase;"
+            />
+            <button
+              type="button"
+              id="sheet-promo-apply-btn"
+              style="height: 36px; padding: 0 0.85rem; border-radius: 6px; border: 1.5px solid #8c0223; background: #8c0223; color: #FFFFFF; font-size: 0.78rem; font-weight: 800; font-family: var(--font-sans, sans-serif); cursor: pointer; white-space: nowrap;"
+            >Toepassen</button>
+          </div>
+          <div id="sheet-promo-feedback" style="display: none; font-size: 0.75rem; font-weight: 700; margin-top: 0.25rem;"></div>
+        </div>
         <div class="sheet-calc-rows">
           <div class="sheet-calc-row">
             <span>Subtotaal:</span>
             <strong id="sheet-cart-subtotal">&euro;0,00</strong>
           </div>
+          <div class="sheet-calc-row is-hidden" id="sheet-discount-row" style="display: none; color: #8c0223;">
+            <span id="sheet-discount-label">Korting:</span>
+            <strong id="sheet-cart-discount" style="color: #8c0223;">- &euro;0,00</strong>
+          </div>
           <div class="sheet-calc-row">
             <span>Administratiekosten:</span>
             <strong id="sheet-cart-fee">&euro;0,00</strong>
           </div>
-          <div class="sheet-calc-row" id="sheet-shipping-row" style="display: none;">
+          <div class="sheet-calc-row is-hidden" id="sheet-shipping-row" style="display: none;">
             <span>Verzendkosten Fles:</span>
             <strong id="sheet-cart-shipping">&euro;0,00</strong>
           </div>
@@ -87,27 +108,20 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
         </button>
       </div>
 
-      <!-- Compact Dual-Filter Row (Day + Category) -->
+      <!-- Compact Filter Row -->
       <div class="sheet-filter-bar" id="sheet-filter-bar">
         <div class="sheet-select-wrap">
           <svg class="sheet-select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           <select class="sheet-filter-select" id="sheet-filter-day" aria-label="Filter op dag">
-            <option value="all">Alle festivaldagen</option>
-            <option value="vrijdag">Vrijdag</option>
-            <option value="zaterdag">Zaterdag</option>
-            <option value="zondag">Zondag</option>
+            <option value="all">Zaterdag 16 jan 2027</option>
           </select>
         </div>
         <div class="sheet-select-wrap">
           <svg class="sheet-select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
           <select class="sheet-filter-select" id="sheet-filter-cat" aria-label="Filter op categorie">
             <option value="all">Alle extra's</option>
-            <option value="masterclass">Masterclasses</option>
-            <option value="warehouse">Warehouse Tastings</option>
-            <option value="tram">Whiskytram</option>
-            <option value="trail">Whiskytrails</option>
-            <option value="vatenmaken">Workshops</option>
             <option value="botteling">Festival Botteling</option>
+            <option value="masterclass">Masterclasses</option>
           </select>
         </div>
       </div>
@@ -121,7 +135,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
       <div class="sheet-footer sheet-footer-inline">
         <button type="button" class="sheet-skip-link-btn" id="sheet-skip-addons-btn">Overslaan &rarr;</button>
         <button type="button" class="btn btn-gold sheet-cta-btn sheet-cta-btn-flex" id="sheet-final-checkout-btn">
-          <span id="sheet-final-checkout-text">Afrekenen (€ 0,00) &rarr;</span>
+          <span id="sheet-final-checkout-text">Afrekenen (&euro; 0,00) &rarr;</span>
         </button>
       </div>
     </div>
@@ -141,7 +155,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
       </div>
       <div class="mscb-text">
         <span class="mscb-count" id="mscb-cart-count">0 tickets</span>
-        <strong class="mscb-total" id="mscb-cart-total">€ 0,00</strong>
+        <strong class="mscb-total" id="mscb-cart-total">&euro; 0,00</strong>
       </div>
     </div>
     <button type="button" class="btn btn-gold btn-mscb-checkout" id="mscb-checkout-trigger-btn">
@@ -165,6 +179,8 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
     const sheetCartEmpty = document.getElementById('sheet-cart-empty');
     const sheetCartFooter = document.getElementById('sheet-cart-footer');
     const sheetCartSubtotal = document.getElementById('sheet-cart-subtotal');
+    const sheetDiscountRow = document.getElementById('sheet-discount-row');
+    const sheetCartDiscount = document.getElementById('sheet-cart-discount');
     const sheetCartFee = document.getElementById('sheet-cart-fee');
     const sheetCartShipping = document.getElementById('sheet-cart-shipping');
     const sheetShippingRow = document.getElementById('sheet-shipping-row');
@@ -177,37 +193,55 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
     let activeSheetAddonCategory = 'all';
     let activeSheetAddonDay = 'all';
 
-    const stickyBar = document.getElementById('mobile-cart-sheet-overlay');
+    const stickyBar = document.getElementById('mobile-sticky-checkout-bar');
     const stickyCount = document.getElementById('mscb-cart-count');
     const stickyTotal = document.getElementById('mscb-cart-total');
 
+    function getServiceFeeForCart(totalQty, _entreeQty) {
+      if (totalQty <= 0) return 0;
+      if (totalQty === 1) return 1.75;
+      if (totalQty <= 5) return 3.50;
+      return 4.50;
+    }
+
+    function getCartDiscountAmt(subtotal) {
+      if (subtotal <= 0) return 0;
+      const iwsCode = (sessionStorage.getItem('wf_iws_code') || '').trim();
+      const iwsDiscount = iwsCode ? Math.min(subtotal, 39.95) : 0;
+      const remainingAfterIws = Math.max(0, subtotal - iwsDiscount);
+      const promoCode = (sessionStorage.getItem('wf_manual_promo') || '').trim().toUpperCase();
+      const isNew10 = promoCode === 'NEW10' && new Date() <= new Date('2027-01-01T00:00:00+01:00');
+      const new10Discount = (isNew10 && remainingAfterIws > 0)
+        ? Math.min(remainingAfterIws, Math.round(remainingAfterIws * 0.10 * 100) / 100)
+        : 0;
+      return Math.min(subtotal, iwsDiscount + new10Discount);
+    }
+
     function updateStickyBar() {
-      const stickyBar = document.getElementById('mobile-sticky-checkout-bar');
       if (!stickyBar) return;
       const cart = getLocalCart();
       let totalQty = 0;
+      let entreeQty = 0;
       let subtotal = 0;
-      let shippingActive = false;
 
       Object.keys(cart).forEach(id => {
         const storedVal = cart[id];
         const qty = typeof storedVal === 'number' ? storedVal : storedVal?.qty || 0;
         const rawItem = (window.GLOBAL_TICKETS || []).find(t => t.id === id);
         const price = (typeof storedVal === 'object' && storedVal.price) ? storedVal.price : (rawItem?.price || 0);
+        const cat = (typeof storedVal === 'object' && storedVal.category) ? storedVal.category : (rawItem?.category || 'entree');
 
         if (qty > 0) {
           totalQty += qty;
+          if (!cat || cat === 'entree') entreeQty += qty;
           subtotal += price * qty;
-          if (rawItem?.category === 'botteling' || storedVal?.category === 'botteling') {
-            if (storedVal?.delivery === 'shipping') shippingActive = true;
-          }
         }
       });
 
       if (totalQty > 0) {
-        const fee = 1.50;
-        const shipping = shippingActive ? 12.50 : 0;
-        const grandTotal = subtotal + fee + shipping;
+        const fee = getServiceFeeForCart(totalQty, entreeQty);
+        const discount = getCartDiscountAmt(subtotal);
+        const grandTotal = Math.max(0, subtotal - discount) + fee;
 
         if (stickyCount) {
           stickyCount.textContent = `${totalQty} ${totalQty === 1 ? 'ticket' : 'tickets'}`;
@@ -267,6 +301,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
       try {
         let subtotal = 0;
         let totalItems = 0;
+        let entreeItems = 0;
         const itemsArr = [];
         const cartRaw = {};
 
@@ -277,15 +312,24 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
             const raw = (window.GLOBAL_TICKETS || []).find(t => t.id === id);
             const price = (typeof val === 'object' && val.price) ? val.price : (raw?.price || 0);
             const title = (typeof val === 'object' && val.title) ? val.title : (raw?.title || id);
-            const itemData = typeof val === 'object' ? { ...val, id, qty, price, title } : { id, qty, price, title };
+            const category = (typeof val === 'object' && val.category) ? val.category : (raw?.category || 'entree');
+            const date = (typeof val === 'object' && val.date) ? val.date : (raw?.date || '');
+            const time = (typeof val === 'object' && val.time) ? val.time : (raw?.time || '');
+            const timeslot = (typeof val === 'object' && val.timeslot) ? val.timeslot : time;
+            const delivery = category === 'botteling' ? 'pickup' : '';
+            const guide = (typeof val === 'object' && val.guide) ? val.guide : '';
+            const itemData = typeof val === 'object'
+              ? { ...val, id, qty, price, title, category, date, time, timeslot, delivery, guide }
+              : { id, qty, price, title, category, date, time, timeslot, delivery, guide };
             itemsArr.push(itemData);
             cartRaw[id] = itemData;
             subtotal += price * qty;
             totalItems += qty;
+            if (!category || category === 'entree') entreeItems += qty;
           }
         });
 
-        const fee = totalItems > 0 ? 1.50 : 0;
+        const fee = getServiceFeeForCart(totalItems, entreeItems);
         const finalObj = {
           items: itemsArr,
           cartRaw: cartRaw,
@@ -323,7 +367,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
 
       let subtotal = 0;
       let totalQty = 0;
-      let shippingActive = false;
+      let entreeQty = 0;
 
       sheetCartList.innerHTML = itemIds.map(id => {
         const storedVal = cart[id];
@@ -333,13 +377,12 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
         const title = (typeof storedVal === 'object' && storedVal.title) ? storedVal.title : (rawItem?.title || id);
         const date = (typeof storedVal === 'object' && storedVal.date) ? storedVal.date : (rawItem?.date || '');
         const time = (typeof storedVal === 'object' && storedVal.time) ? storedVal.time : (rawItem?.time || '');
-        const category = (typeof storedVal === 'object' && storedVal.category) ? storedVal.category : (rawItem?.category || '');
-        const delivery = typeof storedVal === 'object' ? storedVal.delivery : undefined;
+        const category = (typeof storedVal === 'object' && storedVal.category) ? storedVal.category : (rawItem?.category || 'entree');
 
         const lineTotal = price * qty;
         subtotal += lineTotal;
         totalQty += qty;
-        if (category === 'botteling' && delivery === 'shipping') shippingActive = true;
+        if (!category || category === 'entree') entreeQty += qty;
 
         const metaText = [date, time].filter(Boolean).join(' • ');
 
@@ -347,33 +390,70 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
           <div class="sheet-cart-card" data-sheet-item-id="${id}">
             <div class="sheet-cart-card-info">
               <h4 class="sheet-cart-card-title">${title}</h4>
-              <div class="sheet-cart-card-meta">${metaText || 'Internationaal Whisky Festival'}</div>
-              <div class="sheet-cart-card-price">€ ${lineTotal.toFixed(2).replace('.', ',')}</div>
+              <div class="sheet-cart-card-meta">${metaText || 'Amsterdam Whisky Festival'}</div>
+              <div class="sheet-cart-card-price">
+                € ${lineTotal.toFixed(2).replace('.', ',')}
+              </div>
             </div>
             <div class="sheet-cart-card-right">
               <div class="sheet-stepper-pill">
-                <button type="button" class="sheet-stepper-btn sheet-drawer-qty-btn sheet-minus" data-id="${id}" data-action="minus" title="Verminderen" aria-label="Kaartje verminderen">&minus;</button>
+                <button 
+                  type="button" 
+                  class="sheet-stepper-btn sheet-drawer-qty-btn sheet-minus" 
+                  data-id="${id}" 
+                  data-action="minus" 
+                  title="Verminderen"
+                  aria-label="Kaartje verminderen"
+                >&minus;</button>
                 <span class="sheet-stepper-val">${qty}</span>
-                <button type="button" class="sheet-stepper-btn sheet-drawer-qty-btn sheet-plus" data-id="${id}" data-action="plus" title="Toevoegen" aria-label="Kaartje vermeerderen">&plus;</button>
+                <button 
+                  type="button" 
+                  class="sheet-stepper-btn sheet-drawer-qty-btn sheet-plus" 
+                  data-id="${id}" 
+                  data-action="plus" 
+                  title="Toevoegen"
+                  aria-label="Kaartje vermeerderen"
+                >&plus;</button>
               </div>
             </div>
           </div>
         `;
       }).join('');
 
-      const fee = totalQty > 0 ? 1.50 : 0;
-      const shipping = shippingActive ? 12.50 : 0;
-      const finalTotal = subtotal + fee + shipping;
+      const fee = getServiceFeeForCart(totalQty, entreeQty);
+      const discount = getCartDiscountAmt(subtotal);
+      const finalTotal = Math.max(0, subtotal - discount) + fee;
+      const sheetDiscountLabel = document.getElementById('sheet-discount-label');
+      const sheetPromoInput = document.getElementById('sheet-promo-input');
+      const activeIws = (sessionStorage.getItem('wf_iws_code') || '').trim();
+      const activeManualPromo = (sessionStorage.getItem('wf_manual_promo') || '').trim().toUpperCase();
+      if (sheetPromoInput && !sheetPromoInput.value && (activeIws || activeManualPromo)) {
+        sheetPromoInput.value = activeIws || activeManualPromo;
+      }
+      if (sheetDiscountRow && sheetCartDiscount) {
+        if (discount > 0) {
+          sheetDiscountRow.classList.remove('is-hidden');
+          sheetDiscountRow.style.display = 'flex';
+          if (sheetDiscountLabel) {
+            const hasNew10 = activeManualPromo === 'NEW10' && new Date() <= new Date('2027-01-01T00:00:00+01:00');
+            sheetDiscountLabel.textContent = (activeIws && hasNew10)
+              ? `IWS (${activeIws}) + NEW10 (-10%):`
+              : activeIws
+              ? `IWS Ledenkorting (${activeIws}):`
+              : 'Kortingscode (NEW10 - 10%):';
+          }
+          sheetCartDiscount.textContent = `- € ${discount.toFixed(2).replace('.', ',')}`;
+        } else {
+          sheetDiscountRow.classList.add('is-hidden');
+          sheetDiscountRow.style.display = 'none';
+        }
+      }
 
       if (sheetCartSubtotal) sheetCartSubtotal.textContent = `€ ${subtotal.toFixed(2).replace('.', ',')}`;
       if (sheetCartFee) sheetCartFee.textContent = `€ ${fee.toFixed(2).replace('.', ',')}`;
-      if (sheetShippingRow && sheetCartShipping) {
-        if (shippingActive) {
-          sheetShippingRow.style.display = 'flex';
-          sheetCartShipping.textContent = `€ ${shipping.toFixed(2).replace('.', ',')}`;
-        } else {
-          sheetShippingRow.style.display = 'none';
-        }
+      if (sheetShippingRow) {
+        sheetShippingRow.classList.add('is-hidden');
+        sheetShippingRow.style.display = 'none';
       }
       if (sheetCartTotal) sheetCartTotal.textContent = `€ ${finalTotal.toFixed(2).replace('.', ',')}`;
       updateStickyBar();
@@ -391,23 +471,22 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
 
       let subtotal = 0;
       let totalItems = 0;
-      let shippingActive = false;
+      let entreeItems = 0;
       Object.keys(cart).forEach(id => {
         const storedVal = cart[id];
         const qty = typeof storedVal === 'number' ? storedVal : storedVal?.qty || 0;
         const rawItem = (window.GLOBAL_TICKETS || []).find(t => t.id === id);
         const price = (typeof storedVal === 'object' && storedVal.price) ? storedVal.price : (rawItem?.price || 0);
+        const cat = (typeof storedVal === 'object' && storedVal.category) ? storedVal.category : (rawItem?.category || 'entree');
         if (qty > 0) {
           subtotal += price * qty;
           totalItems += qty;
-          if (rawItem?.category === 'botteling' || storedVal?.category === 'botteling') {
-            if (storedVal?.delivery === 'shipping') shippingActive = true;
-          }
+          if (!cat || cat === 'entree') entreeItems += qty;
         }
       });
-      const fee = totalItems > 0 ? 1.50 : 0;
-      const shipping = shippingActive ? 12.50 : 0;
-      const grandTotal = subtotal + fee + shipping;
+      const fee = getServiceFeeForCart(totalItems, entreeItems);
+      const discount = getCartDiscountAmt(subtotal);
+      const grandTotal = Math.max(0, subtotal - discount) + fee;
 
       if (sheetFinalCheckoutText) {
         sheetFinalCheckoutText.innerHTML = `Afrekenen (€ ${grandTotal.toFixed(2).replace('.', ',')}) &rarr;`;
@@ -423,14 +502,15 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
         const currentQty = typeof storedVal === 'number' ? storedVal : (storedVal?.qty || 0);
         const isAdded = currentQty > 0;
         const isSoldOut = item.isSoldOut;
-        const catLabel = item.category === 'warehouse' ? 'Warehouse' : item.category === 'tram' ? 'Whiskytram' : item.category === 'trail' ? 'Whiskytrail' : item.category === 'vatenmaken' ? 'Workshop' : item.category === 'botteling' ? 'Botteling' : 'Masterclass';
+        const isComingSoon = Boolean(item.bookingDisabled || item.status === 'coming-soon');
+        const catLabel = item.category === 'botteling' ? 'Botteling' : 'Masterclass';
 
-        const dateStr = item.date ? item.date.replace(/ 2026/g, '') : '';
+        const dateStr = item.date ? item.date.replace(/ 202[67]/g, '') : '';
         const metaParts = [dateStr, item.time, item.location || 'De Hallen Amsterdam'].filter(Boolean);
         const metaLine = metaParts.join(' • ');
 
         return `
-          <div class="sheet-addon-card" style="${isSoldOut ? 'opacity: 0.6;' : ''}">
+          <div class="sheet-addon-card" style="${(isSoldOut || isComingSoon) ? 'opacity: 0.72;' : ''}">
             <div class="sheet-addon-info">
               <div class="sheet-addon-badge-row">
                 <span class="sheet-addon-tag">${catLabel}</span>
@@ -442,14 +522,37 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
               <strong class="sheet-addon-price">€ ${item.price.toFixed(2).replace('.', ',')}</strong>
               ${isSoldOut ? `
                 <span class="sheet-addon-soldout">UITVERKOCHT</span>
+              ` : isComingSoon ? `
+                <span class="sheet-addon-soldout" style="color: #8A6831; border-color: rgba(202, 172, 142, 0.7); background: rgba(202, 172, 142, 0.14);">BINNENKORT</span>
               ` : isAdded ? `
                 <div class="sheet-stepper-pill">
-                  <button type="button" class="sheet-stepper-btn sheet-drawer-addon-qty-btn sheet-minus" data-id="${item.id}" data-action="minus" title="Verminderen" aria-label="Verminderen">&minus;</button>
+                  <button 
+                    type="button" 
+                    class="sheet-stepper-btn sheet-drawer-addon-qty-btn sheet-minus" 
+                    data-id="${item.id}" 
+                    data-action="minus" 
+                    title="Verminderen"
+                    aria-label="Verminderen"
+                  >&minus;</button>
                   <span class="sheet-stepper-val">${currentQty}</span>
-                  <button type="button" class="sheet-stepper-btn sheet-drawer-addon-qty-btn sheet-plus" data-id="${item.id}" data-action="plus" title="Toevoegen" aria-label="Toevoegen">&plus;</button>
+                  <button 
+                    type="button" 
+                    class="sheet-stepper-btn sheet-drawer-addon-qty-btn sheet-plus" 
+                    data-id="${item.id}" 
+                    data-action="plus" 
+                    title="Toevoegen"
+                    aria-label="Toevoegen"
+                  >&plus;</button>
                 </div>
               ` : `
-                <button type="button" class="sheet-addon-add-btn sheet-drawer-addon-add" data-id="${item.id}" aria-label="Toevoegen aan winkelmand">+ Toevoegen</button>
+                <button 
+                  type="button" 
+                  class="sheet-addon-add-btn sheet-drawer-addon-add" 
+                  data-id="${item.id}"
+                  aria-label="Toevoegen aan winkelmand"
+                >
+                  + Toevoegen
+                </button>
               `}
             </div>
           </div>
@@ -469,30 +572,14 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
           sheetViewAddons.classList.add('is-active');
           sheetViewAddons.style.display = 'flex';
         }
-
-        // Auto-select day if user has ticket for a specific day
-        const cart = getLocalCart();
-        const cartDays = new Set();
-        Object.keys(cart).forEach(id => {
-          const matching = (window.GLOBAL_TICKETS || []).find(t => t.id === id);
-          if (matching && matching.day && matching.day !== 'all') {
-            cartDays.add(matching.day);
-          }
-        });
         if (sheetFilterDay) {
-          if (cartDays.size === 1) {
-            sheetFilterDay.value = [...cartDays][0];
-            activeSheetAddonDay = [...cartDays][0];
-          } else {
-            sheetFilterDay.value = 'all';
-            activeSheetAddonDay = 'all';
-          }
+          sheetFilterDay.value = 'all';
+          activeSheetAddonDay = 'all';
         }
         if (sheetFilterCat) {
           sheetFilterCat.value = 'all';
           activeSheetAddonCategory = 'all';
         }
-
         renderSheetAddons();
       } else {
         if (sheetViewAddons) {
@@ -551,6 +638,94 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
     document.getElementById('sheet-close-btn-addons')?.addEventListener('click', closeMobileCartDrawer);
     document.getElementById('mobile-cart-sheet-backdrop')?.addEventListener('click', closeMobileCartDrawer);
 
+    // Promo / IWS code apply inside Mobile Cart Drawer
+    const sheetPromoBtn = document.getElementById('sheet-promo-apply-btn');
+    const sheetPromoInp = document.getElementById('sheet-promo-input');
+    const sheetPromoMsg = document.getElementById('sheet-promo-feedback');
+    async function applySheetPromoCode() {
+      if (!sheetPromoInp) return;
+      const code = (sheetPromoInp.value || '').trim().toUpperCase();
+      if (!code) {
+        sessionStorage.removeItem('wf_manual_promo');
+        sessionStorage.removeItem('wf_iws_code');
+        if (sheetPromoMsg) sheetPromoMsg.style.display = 'none';
+        renderSheetCart();
+        window.dispatchEvent(new CustomEvent('cart-updated'));
+        return;
+      }
+      if (code === 'NEW10' && new Date() <= new Date('2027-01-01T00:00:00+01:00')) {
+        sessionStorage.setItem('wf_manual_promo', 'NEW10');
+        const activeIws = (sessionStorage.getItem('wf_iws_code') || '').trim();
+        if (sheetPromoMsg) {
+          sheetPromoMsg.style.display = 'block';
+          sheetPromoMsg.style.color = '#8c0223';
+          sheetPromoMsg.textContent = activeIws
+            ? `NEW10 (10% over resterend bedrag) gecombineerd met IWS (${activeIws}).`
+            : 'Kortingscode NEW10 (10% korting) toegepast.';
+        }
+        renderSheetCart();
+        window.dispatchEvent(new CustomEvent('cart-updated'));
+        return;
+      }
+      try {
+        const isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const bases = isLocalDev ? ['http://localhost:4000', 'https://whiskytix-r1qq.vercel.app'] : ['', 'https://whiskytix-r1qq.vercel.app'];
+        let res = null;
+        let data = null;
+        for (const base of bases) {
+          try {
+            const r = await fetch(`${base}/api/coupons/validate`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code, festivalId: 'amsterdam' }),
+            });
+            if (r.ok) {
+              res = r;
+              data = await r.json();
+              break;
+            }
+          } catch {}
+        }
+        if (res && res.ok && data && data.valid) {
+          if (data.type === 'percentage' || code === 'NEW10') {
+            sessionStorage.setItem('wf_manual_promo', code);
+          } else {
+            sessionStorage.setItem('wf_iws_code', data.code || code);
+          }
+          if (sheetPromoMsg) {
+            sheetPromoMsg.style.display = 'block';
+            sheetPromoMsg.style.color = '#8c0223';
+            const hasBoth = Boolean(sessionStorage.getItem('wf_iws_code')) && sessionStorage.getItem('wf_manual_promo') === 'NEW10';
+            sheetPromoMsg.textContent = hasBoth
+              ? `IWS (${sessionStorage.getItem('wf_iws_code')}) + NEW10 (10% over restant) gecombineerd.`
+              : (data.message || 'Kortingscode toegepast.');
+          }
+          renderSheetCart();
+          window.dispatchEvent(new CustomEvent('cart-updated'));
+          return;
+        }
+        if (sheetPromoMsg) {
+          sheetPromoMsg.style.display = 'block';
+          sheetPromoMsg.style.color = '#A82828';
+          sheetPromoMsg.textContent = (data && data.message) || 'Ongeldige of reeds gebruikte kortingscode.';
+        }
+      } catch (err) {
+        if (sheetPromoMsg) {
+          sheetPromoMsg.style.display = 'block';
+          sheetPromoMsg.style.color = '#A82828';
+          sheetPromoMsg.textContent = 'Kon kortingscode niet valideren.';
+        }
+      }
+    }
+    sheetPromoBtn?.addEventListener('click', applySheetPromoCode);
+    sheetPromoInp?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applySheetPromoCode();
+      }
+    });
+
+    // Switch to Addons View
     document.getElementById('sheet-to-addons-btn')?.addEventListener('click', () => {
       const cart = getLocalCart();
       const activeIds = Object.keys(cart).filter(id => {
@@ -591,6 +766,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
     document.getElementById('sheet-final-checkout-btn')?.addEventListener('click', handleFinalCheckout);
     document.getElementById('sheet-skip-addons-btn')?.addEventListener('click', handleFinalCheckout);
 
+    // Stepper in Cart List
     document.getElementById('sheet-cart-list')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.sheet-drawer-qty-btn');
       if (!btn) return;
@@ -622,6 +798,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
       renderSheetCart();
     });
 
+    // Add / Stepper in Addons List
     document.getElementById('sheet-addons-list')?.addEventListener('click', (e) => {
       const addBtn = e.target.closest('.sheet-drawer-addon-add');
       const qtyBtn = e.target.closest('.sheet-drawer-addon-qty-btn');
@@ -631,7 +808,7 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
         const id = addBtn.getAttribute('data-id');
         if (!id) return;
         const item = window.GLOBAL_ADDONS.find(m => m.id === id);
-        if (!item) return;
+        if (!item || item.bookingDisabled || item.status === 'coming-soon') return;
 
         if (!cart[id]) {
           cart[id] = {
@@ -681,9 +858,8 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
       }
     });
 
-    const stickyBarEl = document.getElementById('mobile-sticky-checkout-bar');
-    if (stickyBarEl) {
-      stickyBarEl.addEventListener('click', (e) => {
+    if (stickyBar) {
+      stickyBar.addEventListener('click', (e) => {
         e.preventDefault();
         openMobileCartDrawer('cart');
       });
@@ -704,6 +880,71 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
         renderSheetAddons();
       }
     });
+
+    function applyLiveRecordsToDrawer(records) {
+      if (!Array.isArray(records) || records.length === 0) return;
+      if (!Array.isArray(window.GLOBAL_TICKETS)) window.GLOBAL_TICKETS = [];
+      records.forEach((r) => {
+        const p = r.properties || r;
+        const cleanTitle = (p.title || '').replace(/\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*[-–—]\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*(?:uur)?/gi, '').trim();
+        let match = window.GLOBAL_TICKETS.find((t) => t.id === r.id);
+        if (!match) {
+          match = window.GLOBAL_TICKETS.find((t) => {
+            const isGhlId = Boolean(t.id && /^[a-f0-9]{20,30}$/i.test(t.id));
+            if (isGhlId) return false;
+            return t.title && cleanTitle &&
+              t.title.toLowerCase().replace(/[^a-z0-9]/g, '') === cleanTitle.toLowerCase().replace(/[^a-z0-9]/g, '') &&
+              (!p.time_label || !t.time || t.time.replace(/\s*uur/i, '').replace(/[–—]/g, '-').trim() === p.time_label.replace(/\s*uur/i, '').replace(/[–—]/g, '-').trim());
+          });
+        }
+        const normDate = p.date_label ? String(p.date_label).replace(/\b2026\b/g, '2027') : '';
+        const badge = String(p.status_badge || p.badge || '').toLowerCase();
+        const isComingSoon = badge === 'coming-soon' || badge === 'comingsoon' || badge === 'coming_soon';
+        if (match) {
+          if (r.id) match.id = r.id;
+          if (p.price) match.price = typeof p.price === 'number' ? p.price : (parseFloat(p.price) || match.price);
+          if (normDate) match.date = normDate;
+          if (p.time_label) match.time = p.time_label;
+          if (cleanTitle) match.title = cleanTitle;
+          const cap = Number(p.capacity) || 0;
+          const sold = Number(p.sold) || 0;
+          match.isSoldOut = Boolean((cap > 0 && sold >= cap) || badge.includes('uitverkocht') || badge.includes('sold'));
+          match.bookingDisabled = isComingSoon || undefined;
+          if (isComingSoon) match.status = 'coming-soon';
+        } else if (r.id && cleanTitle) {
+          const cap = Number(p.capacity) || 0;
+          const sold = Number(p.sold) || 0;
+          const newTicket = {
+            id: r.id,
+            title: cleanTitle,
+            price: typeof p.price === 'number' ? p.price : (parseFloat(p.price) || 0),
+            date: normDate,
+            time: p.time_label || '',
+            day: (p.day || 'zaterdag').toLowerCase(),
+            category: (p.category || 'masterclass').toLowerCase(),
+            location: p.location || 'De Hallen Amsterdam',
+            isSoldOut: Boolean((cap > 0 && sold >= cap) || badge.includes('uitverkocht') || badge.includes('sold')),
+            bookingDisabled: isComingSoon || undefined,
+            status: isComingSoon ? 'coming-soon' : undefined,
+          };
+          window.GLOBAL_TICKETS.push(newTicket);
+        }
+      });
+      window.GLOBAL_ADDONS = window.GLOBAL_TICKETS.filter((t) => t && t.category !== 'entree');
+      updateStickyBar();
+      if (overlay && overlay.classList.contains('active')) {
+        renderSheetCart();
+        renderSheetAddons();
+      }
+    }
+
+    window.addEventListener('ghl:tickets-updated', (e) => {
+      applyLiveRecordsToDrawer(e.detail);
+    });
+
+    if (Array.isArray(window.__LIVE_GHL_TICKETS__) && window.__LIVE_GHL_TICKETS__.length > 0) {
+      applyLiveRecordsToDrawer(window.__LIVE_GHL_TICKETS__);
+    }
 
     window.openMobileCartDrawer = openMobileCartDrawer;
     window.closeMobileCartDrawer = closeMobileCartDrawer;

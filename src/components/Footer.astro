@@ -114,13 +114,13 @@ const { currentCity = 'amsterdam' } = Astro.props;
             </p>
             <form 
               class="newsletter-form" 
-              onsubmit="event.preventDefault(); const inp = this.querySelector('input'); const msg = this.parentElement.querySelector('.newsletter-success-msg'); if(inp && inp.value){ if(msg) { msg.style.display = 'block'; } alert('✓ Hartelijk dank! U bent succesvol ingeschreven voor de nieuwsbrief van Amsterdam Whisky Festival.'); inp.value = ''; }"
+              onsubmit="event.preventDefault(); const inp = this.querySelector('input'); const msg = this.parentElement.querySelector('.newsletter-success-msg'); if(inp && inp.value){ if(msg) { msg.style.display = 'block'; } alert('Hartelijk dank! U bent succesvol ingeschreven voor de nieuwsbrief van Amsterdam Whisky Festival.'); inp.value = ''; }"
             >
               <input type="email" placeholder="Uw e-mailadres invoeren..." required class="newsletter-input" />
               <button type="submit" class="btn-newsletter-submit">Inschrijven</button>
             </form>
             <div class="newsletter-success-msg" style="display: none; margin-top: 1rem; padding: 0.65rem 1rem; background: rgba(140, 2, 35, 0.2); border: 1px solid #4ade80; border-radius: 6px; color: #4ade80; font-weight: 700; font-size: 0.9rem;">
-              ✓ Hartelijk dank! U bent succesvol ingeschreven voor onze officiële nieuwsbrief.
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:6px;"><polyline points="20 6 9 17 4 12"></polyline></svg>Hartelijk dank! U bent succesvol ingeschreven voor onze officiële nieuwsbrief.
             </div>
           </div>
         </div>

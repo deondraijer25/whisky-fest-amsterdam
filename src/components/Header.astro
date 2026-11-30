@@ -9,8 +9,8 @@ const isAccount = pathname.startsWith("/account");
 ---
 
 <header class="main-header animate-fade-in">
-  <div class="top-announcement-bar">
-    Sluit je aan bij duizenden whiskyliefhebbers in Amsterdam – Bestel vandaag nog je tickets!
+  <div class="top-announcement-bar" id="top-announcement-bar" style="background-color: #3A0210; color: #FAF7F2;">
+    <span style="color:#CAAC8E; font-weight:800;">WELKOM OP ONZE NIEUWE WEBSITE!</span> Amsterdam Whisky Festival &ndash; Bestel vandaag nog je tickets!
   </div>
   <div class="header-container">
     <!-- Overlapping Logo Image (links to Home) -->
@@ -49,19 +49,8 @@ const isAccount = pathname.startsWith("/account");
       <!-- 2. PLATTEGROND & STANDS -->
       <a href="/standhouders" class={`nav-link ${isStandhouders ? 'active' : ''}`}>Plattegrond &amp; Stands</a>
 
-      <!-- 3. PROGRAMMA DROPDOWN -->
-      <div class="header-nav-dropdown-wrapper" id="header-programma-wrapper">
-        <a href="/programma" class={`nav-link nav-dropdown-trigger ${isProgramma ? 'active' : ''}`} id="nav-programma-trigger">
-          <span>Programma</span>
-          <svg class="nav-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </a>
-        <div class="header-nav-dropdown" id="header-programma-dropdown">
-          <a href="/programma" class="nav-dropdown-item">
-            <span class="nav-drop-title">Festival Programma</span>
-            <span class="nav-drop-sub">Sessies &amp; Masterclasses</span>
-          </a>
-        </div>
-      </div>
+      <!-- 3. PROGRAMMA -->
+      <a href="/programma" class={`nav-link ${isProgramma ? 'active' : ''}`}>Programma</a>
     </nav>
 
     <!-- Header Actions: 1. Cart Icon > 2. Bestel Tickets > 3. Mijn Account (Text link) -->
@@ -93,6 +82,10 @@ const isAccount = pathname.startsWith("/account");
                 <span class="calc-label">Subtotaal:</span>
                 <span class="calc-val" id="header-cart-subtotal">&euro;0,00</span>
               </div>
+              <div class="calc-row" id="header-discount-row" style="display: none; color: #8c0223;">
+                <span class="calc-label" id="header-discount-label" style="color: #8c0223; font-weight: 700;">Korting:</span>
+                <span class="calc-val" id="header-cart-discount" style="color: #8c0223; font-weight: 800;">- &euro;0,00</span>
+              </div>
               <div class="calc-row">
                 <span class="calc-label">Administratiekosten:</span>
                 <span class="calc-val" id="header-cart-fee">&euro;0,00</span>
@@ -107,7 +100,7 @@ const isAccount = pathname.startsWith("/account");
               </div>
             </div>
 
-            <a href="/#sessies" class="btn btn-gold btn-checkout" id="header-dropdown-checkout-btn">
+            <a href="/?checkout=open#checkout" class="btn btn-gold btn-checkout" id="header-dropdown-checkout-btn">
               Afrekenen &rarr;
             </a>
           </div>
@@ -133,7 +126,7 @@ const isAccount = pathname.startsWith("/account");
         <div class="header-account-dropdown" id="header-account-dropdown">
           <div class="account-dropdown-user">
             <span class="user-greeting">Welkom terug,</span>
-            <span class="user-name" id="header-account-user-name">Deon Draijer</span>
+            <span class="user-name" id="header-account-user-name">Mijn Account</span>
           </div>
           <div class="account-dropdown-menu">
             <a href="/account" class="account-drop-item">
@@ -224,7 +217,7 @@ const isAccount = pathname.startsWith("/account");
       <!-- Drawer Top Bar -->
       <div class="mobile-nav-top">
         <div class="mobile-nav-brand">
-          <span class="mn-brand-est">EST. 2025 &bull; 25e Editie</span>
+          <span class="mn-brand-est">EST. 2025 &bull; Editie 2027</span>
           <h3 class="mn-brand-title">Whisky Fest</h3>
           <span class="mn-brand-city">De Hallen Amsterdam</span>
         </div>
@@ -283,7 +276,7 @@ const isAccount = pathname.startsWith("/account");
           </div>
           <span class="mn-item-arrow">&rarr;</span>
         </a>
-        <a href="/account" class={`mobile-nav-item ${isAccount ? 'active' : ''}`} id="mobile-nav-account-item">
+        <a href="/account?view=login" class={`mobile-nav-item ${isAccount ? 'active' : ''}`} id="mobile-nav-account-item">
           <span class="mn-item-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
@@ -291,8 +284,8 @@ const isAccount = pathname.startsWith("/account");
             </svg>
           </span>
           <div class="mn-item-text">
-            <strong class="mn-item-title" id="mobile-nav-account-title">Mijn Account</strong>
-            <span class="mn-item-desc" id="mobile-nav-account-desc">Mijn tickets, badges &amp; bestellingen</span>
+            <strong class="mn-item-title" id="mobile-nav-account-title">Inloggen / Account</strong>
+            <span class="mn-item-desc" id="mobile-nav-account-desc">Toegang tot uw tickets en bestellingen</span>
           </div>
           <span class="mn-item-arrow">&rarr;</span>
         </a>
@@ -1299,9 +1292,9 @@ const isAccount = pathname.startsWith("/account");
   /* Responsive styling */
   @media (max-width: 990px) {
     .main-header {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 1000 !important;
+      position: relative !important;
+      top: auto !important;
+      z-index: 100 !important;
       background-color: var(--bg-paper-card, #FFFFFF) !important;
       border-bottom: 2px solid var(--text-charcoal, #1D1C1A) !important;
       box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
@@ -1523,9 +1516,16 @@ const isAccount = pathname.startsWith("/account");
     if (totalCount === 1) serviceFee = 1.75;
     else if (totalCount >= 2 && totalCount <= 5) serviceFee = 3.50;
     else if (totalCount > 5) serviceFee = 4.50;
-    const hasShipping = items.some((item: any) => item.category === 'botteling' && item.delivery === 'shipping');
-    const shippingFee = hasShipping ? 12.50 : 0;
-    const total = subtotal + serviceFee + shippingFee;
+    const promoRaw = (sessionStorage.getItem('wf_manual_promo') || '').trim().toUpperCase();
+    const iwsCode = (sessionStorage.getItem('wf_iws_code') || '').trim();
+    const isNew10 = promoRaw === 'NEW10' && new Date() <= new Date('2027-01-01T00:00:00+01:00');
+    const iwsDiscountAmt = (iwsCode && subtotal > 0) ? Math.min(subtotal, 39.95) : 0;
+    const remainingAfterIws = Math.max(0, subtotal - iwsDiscountAmt);
+    const new10DiscountAmt = (isNew10 && remainingAfterIws > 0)
+      ? Math.min(remainingAfterIws, Math.round(remainingAfterIws * 0.10 * 100) / 100)
+      : 0;
+    const discountAmt = Math.min(subtotal, iwsDiscountAmt + new10DiscountAmt);
+    const total = Math.max(0, subtotal - discountAmt) + serviceFee;
 
     if (cartBadge) {
       if (totalCount > 0) {
@@ -1549,19 +1549,31 @@ const isAccount = pathname.startsWith("/account");
     if (cartSubtotal) {
       cartSubtotal.innerHTML = `&euro; ${subtotal.toFixed(2).replace('.', ',')}`;
     }
+    const cartDiscountRow = document.getElementById('header-discount-row');
+    const cartDiscountEl = document.getElementById('header-cart-discount');
+    const cartDiscountLabel = document.getElementById('header-discount-label');
+    if (cartDiscountRow && cartDiscountEl) {
+      if (discountAmt > 0) {
+        cartDiscountRow.style.display = 'flex';
+        if (cartDiscountLabel) {
+          cartDiscountLabel.textContent = (iwsCode && isNew10)
+            ? `IWS (${iwsCode}) + NEW10 (-10%):`
+            : iwsCode
+            ? `IWS Ledenkorting (${iwsCode}):`
+            : 'Kortingscode (NEW10 - 10%):';
+        }
+        cartDiscountEl.innerHTML = `- &euro; ${discountAmt.toFixed(2).replace('.', ',')}`;
+      } else {
+        cartDiscountRow.style.display = 'none';
+      }
+    }
     const cartFee = document.getElementById('header-cart-fee');
     if (cartFee) {
       cartFee.innerHTML = `&euro; ${serviceFee.toFixed(2).replace('.', ',')}`;
     }
     const cartShippingRow = document.getElementById('header-shipping-row');
-    const cartShipping = document.getElementById('header-cart-shipping');
-    if (cartShippingRow && cartShipping) {
-      if (hasShipping) {
-        cartShippingRow.style.display = 'flex';
-        cartShipping.innerHTML = `&euro; ${shippingFee.toFixed(2).replace('.', ',')}`;
-      } else {
-        cartShippingRow.style.display = 'none';
-      }
+    if (cartShippingRow) {
+      cartShippingRow.style.display = 'none';
     }
     const cartTotal = document.getElementById('header-cart-total');
     if (cartTotal) {
