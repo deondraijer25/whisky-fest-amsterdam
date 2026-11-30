@@ -206,13 +206,27 @@ const addonsList = allTickets.filter(t => t.category !== 'entree');
 
     function getCartDiscountAmt(subtotal) {
       if (subtotal <= 0) return 0;
+      const cart = getLocalCart();
+      let entreeSubtotal = 0;
+      Object.keys(cart).forEach(id => {
+        const storedVal = cart[id];
+        const qty = typeof storedVal === 'number' ? storedVal : storedVal?.qty || 0;
+        if (qty > 0) {
+          const rawItem = (window.GLOBAL_TICKETS || []).find(t => t.id === id);
+          const cat = String((typeof storedVal === 'object' ? storedVal?.category : '') || rawItem?.category || '').toLowerCase();
+          const price = Number((typeof storedVal === 'object' ? storedVal?.price : 0) || rawItem?.price || 0);
+          if (!cat || cat === 'entree' || cat === 'ticket') {
+            entreeSubtotal += price * qty;
+          }
+        }
+      });
       const iwsCode = (sessionStorage.getItem('wf_iws_code') || '').trim();
       const iwsDiscount = iwsCode ? Math.min(subtotal, 39.95) : 0;
-      const remainingAfterIws = Math.max(0, subtotal - iwsDiscount);
+      const remainingEntreeAfterIws = Math.max(0, entreeSubtotal - iwsDiscount);
       const promoCode = (sessionStorage.getItem('wf_manual_promo') || '').trim().toUpperCase();
       const isNew10 = promoCode === 'NEW10' && new Date() <= new Date('2027-01-01T00:00:00+01:00');
-      const new10Discount = (isNew10 && remainingAfterIws > 0)
-        ? Math.min(remainingAfterIws, Math.round(remainingAfterIws * 0.10 * 100) / 100)
+      const new10Discount = (isNew10 && remainingEntreeAfterIws > 0)
+        ? Math.min(remainingEntreeAfterIws, Math.round(remainingEntreeAfterIws * 0.10 * 100) / 100)
         : 0;
       return Math.min(subtotal, iwsDiscount + new10Discount);
     }

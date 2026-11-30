@@ -5544,6 +5544,7 @@ const tickets = await getTickets('amsterdam');
 
   function recalcModalTotal() {
     let subtotal = 0;
+    let entreeSubtotal = 0;
     let totalItems = 0;
     let shippingActive = false;
 
@@ -5552,6 +5553,10 @@ const tickets = await getTickets('amsterdam');
       if (item && item.qty > 0) {
         subtotal += item.price * item.qty;
         totalItems += item.qty;
+        const cat = String(item.category || "").toLowerCase();
+        if (!cat || cat === "entree" || cat === "ticket") {
+          entreeSubtotal += item.price * item.qty;
+        }
         if (item.category === "botteling" && item.delivery === "shipping") {
           shippingActive = true;
         }
@@ -5562,7 +5567,8 @@ const tickets = await getTickets('amsterdam');
     const activeFee = getServiceFee(totalItems);
 
     if (activePromoType === "percentage" && activePromoValue > 0) {
-      promoDiscount = Math.min(subtotal, Math.round(subtotal * (activePromoValue / 100) * 100) / 100);
+      const eligibleBase = activePromoCode.toUpperCase() === "NEW10" ? entreeSubtotal : subtotal;
+      promoDiscount = Math.min(eligibleBase, Math.round(eligibleBase * (activePromoValue / 100) * 100) / 100);
     } else if (activePromoType === "fixed_amount" && activePromoValue > 0) {
       promoDiscount = Math.min(subtotal, activePromoValue);
     } else if (unlockedIwsCode) {
