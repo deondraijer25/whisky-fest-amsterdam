@@ -58,10 +58,7 @@ const exhibitors = await getStandhouders('amsterdam');
       <div class="map-visual-container vintage-frame">
         <div class="vintage-frame-inner map-scroll-area">
           <div class="map-toolbar">
-            <div class="toolbar-info">
-              <span class="toolbar-title">De Hallen Amsterdam &bull; Studio 2</span>
-              <span class="toolbar-sub">22 Stands &bull; Centraal Proefeiland &bull; Organisatie &amp; Catering</span>
-            </div>
+            <span class="toolbar-title">Plattegrond De Hallen Amsterdam</span>
             <div class="zoom-controls">
               <button type="button" class="zoom-btn" id="zoom-in" title="Inzoomen">+</button>
               <button type="button" class="zoom-btn" id="zoom-out" title="Uitzoomen">-</button>
@@ -70,272 +67,207 @@ const exhibitors = await getStandhouders('amsterdam');
           </div>
           
           <div class="svg-zoom-wrapper" id="svg-zoom-target">
-            <!-- 100% PURE DIGITAL VECTOR SVG MAP OF DE HALLEN STUDIO 2 (EXACT TO OFFICIAL FLOORPLAN) -->
-            <svg viewBox="0 0 960 560" class="studio2-svg-map" id="studio2-map">
-              <defs>
-                <pattern id="floor-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(140, 2, 35, 0.035)" stroke-width="1" />
-                </pattern>
-              </defs>
-
-              <!-- Blueprint grid / transparent canvas -->
-              <rect width="960" height="560" fill="transparent" />
+            <!-- 100% PURE DIGITAL VECTOR SVG MAP OF DE HALLEN STUDIO 2 (DEN HAAG VISUAL LANGUAGE) -->
+            <svg viewBox="0 0 960 540" class="studio2-svg-map" id="studio2-map">
+              <!-- Transparent canvas -->
+              <rect width="960" height="540" fill="transparent" />
 
               <!-- ============================================== -->
               <!-- STUDIO 2 VENUE OUTER WALLS (EXACT TO FLOORPLAN) -->
               <!-- ============================================== -->
-              <!-- Chamfered top-left entrance + bottom-left alcove for stands 9-11 -->
-              <path d="M 100 128
-                       L 185 65
-                       L 892 65
-                       L 892 426
-                       L 530 426
-                       L 530 524
-                       L 222 524
-                       L 222 472
-                       L 100 472
+              <path d="M 96 122
+                       L 182 54
+                       L 892 54
+                       L 892 418
+                       L 530 418
+                       L 530 516
+                       L 216 516
+                       L 216 464
+                       L 96 464
                        Z"
-                    fill="#FAF6F0" stroke="var(--text-charcoal)" stroke-width="2.5" stroke-linejoin="round" class="venue-outline" />
+                    fill="#F4E4E7" stroke="var(--text-charcoal)" stroke-width="2.5" stroke-linejoin="round" class="venue-outline" />
 
-              <!-- Interior subtle blueprint grid wash -->
-              <path d="M 100 128 L 185 65 L 892 65 L 892 426 L 530 426 L 530 524 L 222 524 L 222 472 L 100 472 Z" fill="url(#floor-grid)" />
+              <!-- Interior Central Tasting Island Zone (Matches Den Haag Hoogkoor style) -->
+              <rect x="298" y="218" width="356" height="92" rx="4" fill="#EBE4D5" stroke="rgba(140, 2, 35, 0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <text x="476" y="269" class="map-zone-label">Studio 2</text>
 
               <!-- Main Entrance Opening (Top-Left Diagonal) -->
-              <line x1="112" y1="119" x2="173" y2="74" stroke="#FAF6F0" stroke-width="5" />
-              <g transform="translate(132, 86) rotate(32)">
-                <text x="0" y="0" font-family="var(--font-sans)" font-size="13" font-weight="900" fill="#8c0223" text-anchor="middle" letter-spacing="0.06em">INGANG</text>
-                <text x="0" y="14" font-family="var(--font-sans)" font-size="10.5" font-weight="800" fill="var(--text-charcoal)" text-anchor="middle">zaal</text>
+              <line x1="108" y1="112" x2="170" y2="63" stroke="#F4E4E7" stroke-width="6" />
+              <g class="map-annotation-zone">
+                <text x="86" y="64" font-family="var(--font-sans)" font-size="12" font-weight="900" fill="#8c0223">Ingang &amp; Uitgang</text>
+                <text x="86" y="78" font-family="var(--font-sans)" font-size="10.5" font-weight="800" fill="var(--text-charcoal)">Studio 2 (Zaal)</text>
+                <path d="M 148 92 L 180 118 M 170 118 L 180 118 L 179 108" stroke="#8c0223" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
               </g>
-              <path d="M 155 104 L 185 128 M 176 128 L 185 128 L 184 119" stroke="#8c0223" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
 
               <!-- Emergency Exit (Top-Right) -->
-              <line x1="836" y1="65" x2="880" y2="65" stroke="#FAF6F0" stroke-width="5" />
-              <text x="858" y="88" font-family="var(--font-sans)" font-size="9.5" font-weight="800" fill="var(--text-muted)" text-anchor="middle">Nood</text>
-              <text x="858" y="99" font-family="var(--font-sans)" font-size="9.5" font-weight="800" fill="var(--text-muted)" text-anchor="middle">uitgang</text>
-
-              <!-- Watermark Hall Identifier -->
-              <text x="485" y="274" class="map-hall-watermark">DE HALLEN &bull; AMSTERDAM</text>
+              <line x1="836" y1="54" x2="880" y2="54" stroke="#F4E4E7" stroke-width="6" />
+              <g class="map-annotation-zone">
+                <path d="M 858 72 L 858 40 M 852 46 L 858 40 L 864 46" stroke="#8c0223" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <text x="858" y="32" font-family="var(--font-sans)" font-size="10.5" font-weight="800" fill="#8c0223" text-anchor="middle">Nooduitgang</text>
+              </g>
 
               <!-- ============================================== -->
               <!-- BOVENWAND: STANDS 1, 2, 3                      -->
               <!-- ============================================== -->
 
-              <!-- STAND 1: Vom Fass (3 tafels horizontaal) -->
+              <!-- STAND 1: Vom Fass -->
               <g class="svg-stand" data-stand="1" title="Stand 1: Vom Fass">
-                <rect x="275" y="82" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="303" y1="82" x2="303" y2="110" class="stand-divider" />
-                <line x1="331" y1="82" x2="331" y2="110" class="stand-divider" />
-                <text x="317" y="101" class="stand-num">1</text>
+                <rect x="268" y="72" width="88" height="34" rx="4" class="stand-box" />
+                <text x="312" y="94" class="stand-num">1</text>
               </g>
 
-              <!-- STAND 2: Japanese Craft Spirits (3 tafels horizontaal) -->
+              <!-- STAND 2: Japanese Craft Spirits -->
               <g class="svg-stand" data-stand="2" title="Stand 2: Japanese Craft Spirits">
-                <rect x="385" y="82" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="413" y1="82" x2="413" y2="110" class="stand-divider" />
-                <line x1="441" y1="82" x2="441" y2="110" class="stand-divider" />
-                <text x="427" y="101" class="stand-num">2</text>
+                <rect x="378" y="72" width="88" height="34" rx="4" class="stand-box" />
+                <text x="422" y="94" class="stand-num">2</text>
               </g>
 
-              <!-- STAND 3: De Monnik Dranken (8 tafels horizontaal) -->
+              <!-- STAND 3: De Monnik Dranken -->
               <g class="svg-stand" data-stand="3" title="Stand 3: De Monnik Dranken">
-                <rect x="515" y="82" width="224" height="28" rx="3" class="stand-box" />
-                <line x1="543" y1="82" x2="543" y2="110" class="stand-divider" />
-                <line x1="571" y1="82" x2="571" y2="110" class="stand-divider" />
-                <line x1="599" y1="82" x2="599" y2="110" class="stand-divider" />
-                <line x1="627" y1="82" x2="627" y2="110" class="stand-divider" />
-                <line x1="655" y1="82" x2="655" y2="110" class="stand-divider" />
-                <line x1="683" y1="82" x2="683" y2="110" class="stand-divider" />
-                <line x1="711" y1="82" x2="711" y2="110" class="stand-divider" />
-                <text x="627" y="101" class="stand-num">3</text>
+                <rect x="506" y="72" width="236" height="34" rx="4" class="stand-box" />
+                <text x="624" y="94" class="stand-num">3</text>
               </g>
 
               <!-- ============================================== -->
               <!-- RECHTERWAND: STANDS 4, 5, 6                    -->
               <!-- ============================================== -->
 
-              <!-- STAND 4: Whisky Fact (3 tafels verticaal) -->
+              <!-- STAND 4: Whisky Fact -->
               <g class="svg-stand" data-stand="4" title="Stand 4: Whisky Fact">
-                <rect x="846" y="128" width="28" height="84" rx="3" class="stand-box" />
-                <line x1="846" y1="156" x2="874" y2="156" class="stand-divider" />
-                <line x1="846" y1="184" x2="874" y2="184" class="stand-divider" />
-                <text x="860" y="175" class="stand-num">4</text>
+                <rect x="840" y="114" width="34" height="88" rx="4" class="stand-box" />
+                <text x="857" y="163" class="stand-num">4</text>
               </g>
 
-              <!-- STAND 5: Craft Spirits (4 tafels verticaal) -->
+              <!-- STAND 5: Craft Spirits -->
               <g class="svg-stand" data-stand="5" title="Stand 5: Craft Spirits">
-                <rect x="846" y="224" width="28" height="112" rx="3" class="stand-box" />
-                <line x1="846" y1="252" x2="874" y2="252" class="stand-divider" />
-                <line x1="846" y1="280" x2="874" y2="280" class="stand-divider" />
-                <line x1="846" y1="308" x2="874" y2="308" class="stand-divider" />
-                <text x="860" y="285" class="stand-num">5</text>
+                <rect x="840" y="214" width="34" height="112" rx="4" class="stand-box" />
+                <text x="857" y="275" class="stand-num">5</text>
               </g>
 
-              <!-- STAND 6: Mitra (3 tafels schuin rechtsonder) -->
-              <g class="svg-stand" data-stand="6" title="Stand 6: Mitra" transform="translate(852, 344) rotate(22)">
-                <rect x="0" y="0" width="28" height="78" rx="3" class="stand-box" />
-                <line x1="0" y1="26" x2="28" y2="26" class="stand-divider" />
-                <line x1="0" y1="52" x2="28" y2="52" class="stand-divider" />
-                <text x="14" y="44" class="stand-num">6</text>
+              <!-- STAND 6: Mitra (schuin rechtsonder) -->
+              <g class="svg-stand" data-stand="6" title="Stand 6: Mitra" transform="translate(845, 336) rotate(20)">
+                <rect x="0" y="0" width="34" height="74" rx="4" class="stand-box" />
+                <text x="17" y="42" class="stand-num">6</text>
               </g>
 
               <!-- ============================================== -->
               <!-- ONDERWAND RECHTS & ALKOOF: STANDS 7, 8, 9, 10, 11 + CATERING -->
               <!-- ============================================== -->
 
-              <!-- STAND 7: Whisky Import Nederland (5 tafels horizontaal) -->
+              <!-- STAND 7: Whisky Import Nederland -->
               <g class="svg-stand" data-stand="7" title="Stand 7: Whisky Import Nederland">
-                <rect x="642" y="384" width="140" height="28" rx="3" class="stand-box" />
-                <line x1="670" y1="384" x2="670" y2="412" class="stand-divider" />
-                <line x1="698" y1="384" x2="698" y2="412" class="stand-divider" />
-                <line x1="726" y1="384" x2="726" y2="412" class="stand-divider" />
-                <line x1="754" y1="384" x2="754" y2="412" class="stand-divider" />
-                <text x="712" y="403" class="stand-num">7</text>
+                <rect x="638" y="370" width="144" height="34" rx="4" class="stand-box" />
+                <text x="710" y="392" class="stand-num">7</text>
               </g>
 
-              <!-- STAND 8: Dutch Whiskyteers (3 tafels horizontaal) -->
+              <!-- STAND 8: Dutch Whiskyteers -->
               <g class="svg-stand" data-stand="8" title="Stand 8: Dutch Whiskyteers">
-                <rect x="536" y="384" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="564" y1="384" x2="564" y2="412" class="stand-divider" />
-                <line x1="592" y1="384" x2="592" y2="412" class="stand-divider" />
-                <text x="578" y="403" class="stand-num">8</text>
+                <rect x="532" y="370" width="88" height="34" rx="4" class="stand-box" />
+                <text x="576" y="392" class="stand-num">8</text>
               </g>
 
-              <!-- STAND 9: Dam Dranken (3 tafels verticaal langs rechter alkoofwand) -->
+              <!-- STAND 9: Dam Dranken -->
               <g class="svg-stand" data-stand="9" title="Stand 9: Dam Dranken">
-                <rect x="486" y="422" width="28" height="84" rx="3" class="stand-box" />
-                <line x1="486" y1="450" x2="514" y2="450" class="stand-divider" />
-                <line x1="486" y1="478" x2="514" y2="478" class="stand-divider" />
-                <text x="500" y="469" class="stand-num">9</text>
+                <rect x="480" y="410" width="34" height="88" rx="4" class="stand-box" />
+                <text x="497" y="459" class="stand-num">9</text>
               </g>
 
-              <!-- STAND 10: SMWS (4 tafels horizontaal onderin alkoof) -->
+              <!-- STAND 10: SMWS -->
               <g class="svg-stand" data-stand="10" title="Stand 10: SMWS">
-                <rect x="352" y="482" width="112" height="28" rx="3" class="stand-box" />
-                <line x1="380" y1="482" x2="380" y2="510" class="stand-divider" />
-                <line x1="408" y1="482" x2="408" y2="510" class="stand-divider" />
-                <line x1="436" y1="482" x2="436" y2="510" class="stand-divider" />
-                <text x="408" y="501" class="stand-num">10</text>
+                <rect x="346" y="468" width="116" height="34" rx="4" class="stand-box" />
+                <text x="404" y="490" class="stand-num">10</text>
               </g>
 
-              <!-- STAND 11: Stokery Amsterdam (3 tafels horizontaal onderin alkoof links) -->
+              <!-- STAND 11: Stokery Amsterdam -->
               <g class="svg-stand" data-stand="11" title="Stand 11: Stokery Amsterdam">
-                <rect x="242" y="482" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="270" y1="482" x2="270" y2="510" class="stand-divider" />
-                <line x1="298" y1="482" x2="298" y2="510" class="stand-divider" />
-                <text x="284" y="501" class="stand-num">11</text>
+                <rect x="234" y="468" width="88" height="34" rx="4" class="stand-box" />
+                <text x="278" y="490" class="stand-num">11</text>
               </g>
 
-              <!-- CATERING (2 tafels horizontaal linksonder) -->
+              <!-- CATERING (warm goud-geel, identiek aan Den Haag) -->
               <g class="svg-stand" data-stand="C" title="Catering">
-                <rect x="158" y="434" width="58" height="26" rx="3" class="stand-box organisation" />
-                <line x1="187" y1="434" x2="187" y2="460" class="stand-divider" />
-                <text x="187" y="451" class="stand-num text-bold" style="font-size: 8px; fill: #8c0223;">CATERING</text>
+                <rect x="150" y="418" width="66" height="32" rx="4" class="stand-box catering" />
+                <text x="183" y="438" class="stand-num" style="font-size: 9px;">CATERING</text>
               </g>
 
               <!-- ============================================== -->
               <!-- LINKERWAND: STANDS 12, 13                      -->
               <!-- ============================================== -->
 
-              <!-- STAND 12: Hogshead Import (4 tafels verticaal) -->
+              <!-- STAND 12: Hogshead Import -->
               <g class="svg-stand" data-stand="12" title="Stand 12: Hogshead Import">
-                <rect x="116" y="314" width="28" height="112" rx="3" class="stand-box" />
-                <line x1="116" y1="342" x2="144" y2="342" class="stand-divider" />
-                <line x1="116" y1="370" x2="144" y2="370" class="stand-divider" />
-                <line x1="116" y1="398" x2="144" y2="398" class="stand-divider" />
-                <text x="130" y="375" class="stand-num">12</text>
+                <rect x="112" y="300" width="34" height="110" rx="4" class="stand-box" />
+                <text x="129" y="360" class="stand-num">12</text>
               </g>
 
-              <!-- STAND 13: Van Weringhs Whisky World (5 tafels verticaal) -->
+              <!-- STAND 13: Van Weringhs Whisky World -->
               <g class="svg-stand" data-stand="13" title="Stand 13: Van Weringhs Whisky World">
-                <rect x="116" y="158" width="28" height="140" rx="3" class="stand-box" />
-                <line x1="116" y1="186" x2="144" y2="186" class="stand-divider" />
-                <line x1="116" y1="214" x2="144" y2="214" class="stand-divider" />
-                <line x1="116" y1="242" x2="144" y2="242" class="stand-divider" />
-                <line x1="116" y1="270" x2="144" y2="270" class="stand-divider" />
-                <text x="130" y="233" class="stand-num">13</text>
+                <rect x="112" y="148" width="34" height="138" rx="4" class="stand-box" />
+                <text x="129" y="222" class="stand-num">13</text>
               </g>
 
               <!-- ============================================== -->
               <!-- CENTRAAL EILAND: ORGANISATIE + STANDS 14 t/m 22 -->
               <!-- ============================================== -->
 
-              <!-- ORGANISATIE (3 tafels schuin linksboven op centraal eiland) -->
-              <g class="svg-stand" data-stand="O" title="Organisatie stand (drams verkoop en informatie)" transform="translate(248, 224) rotate(-50)">
-                <rect x="0" y="0" width="84" height="28" rx="3" class="stand-box organisation" />
-                <line x1="28" y1="0" x2="28" y2="28" class="stand-divider" />
-                <line x1="56" y1="0" x2="56" y2="28" class="stand-divider" />
-                <text x="42" y="18" class="stand-num text-bold" style="font-size: 7.5px; fill: #8c0223; letter-spacing: 0.08em;">ORGANISATIE</text>
+              <!-- ORGANISATIE (schuin linksboven op centraal eiland) -->
+              <g class="svg-stand" data-stand="O" title="Organisatie stand (drams verkoop en informatie)" transform="translate(238, 212) rotate(-48)">
+                <rect x="0" y="0" width="88" height="32" rx="4" class="stand-box organisation" />
+                <text x="44" y="20" class="stand-num" style="font-size: 8.5px; letter-spacing: 0.06em;">ORGANISATIE</text>
               </g>
 
-              <!-- STAND 14: International Whisky Society (2 tafels horizontaal) -->
+              <!-- STAND 14: International Whisky Society -->
               <g class="svg-stand" data-stand="14" title="Stand 14: International Whisky Society">
-                <rect x="315" y="190" width="56" height="28" rx="3" class="stand-box" />
-                <line x1="343" y1="190" x2="343" y2="218" class="stand-divider" />
-                <text x="343" y="209" class="stand-num">14</text>
+                <rect x="308" y="176" width="60" height="34" rx="4" class="stand-box" />
+                <text x="338" y="198" class="stand-num">14</text>
               </g>
 
-              <!-- STAND 15: Rampur Indian Single Malt (2 tafels horizontaal) -->
+              <!-- STAND 15: Rampur Indian Single Malt -->
               <g class="svg-stand" data-stand="15" title="Stand 15: Rampur Indian Single Malt">
-                <rect x="388" y="190" width="56" height="28" rx="3" class="stand-box" />
-                <line x1="416" y1="190" x2="416" y2="218" class="stand-divider" />
-                <text x="416" y="209" class="stand-num">15</text>
+                <rect x="382" y="176" width="60" height="34" rx="4" class="stand-box" />
+                <text x="412" y="198" class="stand-num">15</text>
               </g>
 
-              <!-- STAND 16: Perfect Dram (3 tafels horizontaal) -->
+              <!-- STAND 16: Perfect Dram -->
               <g class="svg-stand" data-stand="16" title="Stand 16: Perfect Dram">
-                <rect x="466" y="190" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="494" y1="190" x2="494" y2="218" class="stand-divider" />
-                <line x1="522" y1="190" x2="522" y2="218" class="stand-divider" />
-                <text x="508" y="209" class="stand-num">16</text>
+                <rect x="458" y="176" width="88" height="34" rx="4" class="stand-box" />
+                <text x="502" y="198" class="stand-num">16</text>
               </g>
 
-              <!-- STAND 17: Cane & Grain (3 tafels horizontaal) -->
+              <!-- STAND 17: Cane & Grain -->
               <g class="svg-stand" data-stand="17" title="Stand 17: Cane &amp; Grain">
-                <rect x="572" y="190" width="84" height="28" rx="3" class="stand-box" />
-                <line x1="600" y1="190" x2="600" y2="218" class="stand-divider" />
-                <line x1="628" y1="190" x2="628" y2="218" class="stand-divider" />
-                <text x="614" y="209" class="stand-num">17</text>
+                <rect x="562" y="176" width="88" height="34" rx="4" class="stand-box" />
+                <text x="606" y="198" class="stand-num">17</text>
               </g>
 
-              <!-- STAND 18: Brugse Whisky Company (3 tafels verticaal rechts op eiland) -->
+              <!-- STAND 18: Brugse Whisky Company -->
               <g class="svg-stand" data-stand="18" title="Stand 18: Brugse Whisky Company">
-                <rect x="664" y="226" width="28" height="84" rx="3" class="stand-box" />
-                <line x1="664" y1="254" x2="692" y2="254" class="stand-divider" />
-                <line x1="664" y1="282" x2="692" y2="282" class="stand-divider" />
-                <text x="678" y="273" class="stand-num">18</text>
+                <rect x="662" y="218" width="34" height="88" rx="4" class="stand-box" />
+                <text x="679" y="267" class="stand-num">18</text>
               </g>
 
-              <!-- STAND 19: Bacardi (4 tafels horizontaal onder-rechts op eiland) -->
+              <!-- STAND 19: Bacardi -->
               <g class="svg-stand" data-stand="19" title="Stand 19: Bacardi">
-                <rect x="556" y="318" width="112" height="28" rx="3" class="stand-box" />
-                <line x1="584" y1="318" x2="584" y2="346" class="stand-divider" />
-                <line x1="612" y1="318" x2="612" y2="346" class="stand-divider" />
-                <line x1="640" y1="318" x2="640" y2="346" class="stand-divider" />
-                <text x="612" y="337" class="stand-num">19</text>
+                <rect x="546" y="316" width="114" height="34" rx="4" class="stand-box" />
+                <text x="603" y="338" class="stand-num">19</text>
               </g>
 
-              <!-- STAND 20: Right Spirits (2 tafels horizontaal onder-midden op eiland) -->
+              <!-- STAND 20: Right Spirits -->
               <g class="svg-stand" data-stand="20" title="Stand 20: Right Spirits">
-                <rect x="484" y="318" width="56" height="28" rx="3" class="stand-box" />
-                <line x1="512" y1="318" x2="512" y2="346" class="stand-divider" />
-                <text x="512" y="337" class="stand-num">20</text>
+                <rect x="472" y="316" width="60" height="34" rx="4" class="stand-box" />
+                <text x="502" y="338" class="stand-num">20</text>
               </g>
 
-              <!-- STAND 21: Bresser & Timmer (4 tafels horizontaal onder-links op eiland) -->
+              <!-- STAND 21: Bresser & Timmer -->
               <g class="svg-stand" data-stand="21" title="Stand 21: Bresser &amp; Timmer">
-                <rect x="352" y="318" width="112" height="28" rx="3" class="stand-box" />
-                <line x1="380" y1="318" x2="380" y2="346" class="stand-divider" />
-                <line x1="408" y1="318" x2="408" y2="346" class="stand-divider" />
-                <line x1="436" y1="318" x2="436" y2="346" class="stand-divider" />
-                <text x="408" y="337" class="stand-num">21</text>
+                <rect x="342" y="316" width="114" height="34" rx="4" class="stand-box" />
+                <text x="399" y="338" class="stand-num">21</text>
               </g>
 
-              <!-- STAND 22: Distilleerderij de Bronckhorst (3 tafels verticaal links op eiland) -->
+              <!-- STAND 22: Distilleerderij de Bronckhorst -->
               <g class="svg-stand" data-stand="22" title="Stand 22: Distilleerderij de Bronckhorst">
-                <rect x="262" y="246" width="28" height="84" rx="3" class="stand-box" />
-                <line x1="262" y1="274" x2="290" y2="274" class="stand-divider" />
-                <line x1="262" y1="302" x2="290" y2="302" class="stand-divider" />
-                <text x="276" y="293" class="stand-num">22</text>
+                <rect x="254" y="232" width="34" height="88" rx="4" class="stand-box" />
+                <text x="271" y="281" class="stand-num">22</text>
               </g>
 
             </svg>
@@ -626,7 +558,7 @@ const exhibitors = await getStandhouders('amsterdam');
   }
 
   .zoom-btn {
-    background-color: var(--bg-sand, #FAF0EB);
+    background-color: #F4E4E7;
     border: 1.5px solid var(--text-charcoal);
     font-family: var(--font-sans);
     font-weight: 700;
@@ -650,7 +582,7 @@ const exhibitors = await getStandhouders('amsterdam');
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* --- SVG Map Styling --- */
+  /* --- SVG Map Styling (1-to-1 Den Haag visual language) --- */
   .studio2-svg-map {
     width: 100%;
     height: auto;
@@ -659,46 +591,28 @@ const exhibitors = await getStandhouders('amsterdam');
   }
 
   .venue-outline {
+    fill: #F4E4E7;
     stroke: var(--text-charcoal);
     stroke-width: 2.5;
   }
 
-  .hall-pillar {
-    fill: #D8CEBC;
-    stroke: var(--text-charcoal);
-    stroke-width: 1.2;
-  }
-
-  .map-hall-watermark {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    fill: var(--text-charcoal);
-    opacity: 0.07;
+  .map-zone-label {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    fill: var(--text-muted);
+    opacity: 0.35;
     text-anchor: middle;
     pointer-events: none;
-    letter-spacing: 0.1em;
   }
 
   /* --- SVG Stand Boxes --- */
   .stand-box {
-    fill: #FCFAF7;
+    fill: var(--bg-paper-card, #FAF7F2);
     stroke: var(--text-charcoal);
     stroke-width: 1.8;
     cursor: pointer;
     transition: all 0.2s ease;
-  }
-
-  .stand-box.stand-available {
-    fill: #FFFDF9;
-    stroke: #7A7268;
-    stroke-dasharray: 4 2;
-  }
-
-  .stand-divider {
-    stroke: var(--text-charcoal);
-    stroke-width: 1;
-    opacity: 0.35;
-    pointer-events: none;
   }
 
   .stand-num {
@@ -712,9 +626,24 @@ const exhibitors = await getStandhouders('amsterdam');
   }
 
   .stand-box.organisation {
-    fill: rgba(140, 2, 35, 0.05);
+    fill: rgba(140, 2, 35, 0.08);
     stroke: #8c0223;
     stroke-width: 2;
+  }
+  .svg-stand[data-stand="O"] .stand-num {
+    fill: #8c0223;
+  }
+
+  .stand-box.catering {
+    fill: #FFF3CD;
+    stroke: #856404;
+    stroke-width: 1.8;
+  }
+  .svg-stand[data-stand="C"]:hover .stand-box {
+    fill: #FFEBAA;
+  }
+  .svg-stand[data-stand="C"] .stand-num {
+    fill: #856404;
   }
 
   /* Hover states for SVG stands */
@@ -723,15 +652,9 @@ const exhibitors = await getStandhouders('amsterdam');
   }
 
   .svg-stand:hover .stand-box {
-    fill: #FAF0EB;
+    fill: #FCECEF;
     stroke: #8c0223;
-    stroke-dasharray: none;
-    filter: drop-shadow(0 2px 8px rgba(140, 2, 35, 0.25));
-  }
-
-  .svg-stand:hover .stand-divider {
-    stroke: #8c0223;
-    opacity: 0.5;
+    filter: drop-shadow(0 2px 6px rgba(140, 2, 35, 0.2));
   }
 
   /* Interactive active selection state in SVG */
@@ -739,7 +662,6 @@ const exhibitors = await getStandhouders('amsterdam');
     fill: #8c0223 !important;
     stroke: var(--text-charcoal) !important;
     stroke-width: 2.5px;
-    stroke-dasharray: none;
     animation: pulseGlow 1.5s infinite;
   }
 
@@ -748,18 +670,13 @@ const exhibitors = await getStandhouders('amsterdam');
     font-weight: 900;
   }
 
-  .svg-stand.selected-stand .stand-divider {
-    stroke: #FAF7F2 !important;
-    opacity: 0.45;
-  }
-
   /* Dimmed state during search/filter */
   .svg-stand.dimmed-stand {
     opacity: 0.15;
   }
 
   .svg-stand.highlighted-search-stand .stand-box {
-    fill: #FAF0EB;
+    fill: #FCECEF;
     stroke: #8c0223;
     stroke-width: 2px;
   }
