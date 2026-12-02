@@ -390,18 +390,17 @@ export async function getStandhouders(city: string = 'amsterdam'): Promise<Exhib
       };
     });
 
-    const ghlMap = new Map(parsedStandhouders.map(e => [e.id, e]));
-    const mergedStandhouders = EXHIBITORS_AMSTERDAM.map(fallback => {
-      const ghlExh = ghlMap.get(fallback.id);
-      return ghlExh ? { ...fallback, ...ghlExh } : fallback;
-    });
-    parsedStandhouders.forEach(ge => {
-      if (!EXHIBITORS_AMSTERDAM.some(fe => fe.id === ge.id)) {
-        mergedStandhouders.push(ge);
-      }
+    // GHL is the single source of truth whenever records are returned (do not resurrect deleted fallback stands)
+    const fallbackById = new Map(EXHIBITORS_AMSTERDAM.map(e => [e.id, e]));
+    const resolvedStandhouders = parsedStandhouders.map(ge => {
+      const fb = fallbackById.get(ge.id);
+      return {
+        ...ge,
+        hall: ge.hall || fb?.hall || (ge.isNotOnMap ? 'Niet op plattegrond' : 'Studio 2')
+      };
     });
 
-    const sortedStandhouders = sortStandhouders(mergedStandhouders);
+    const sortedStandhouders = sortStandhouders(resolvedStandhouders);
     standsCache[normalizedCity] = { data: sortedStandhouders, timestamp: now };
     return sortedStandhouders;
   } catch (err) {

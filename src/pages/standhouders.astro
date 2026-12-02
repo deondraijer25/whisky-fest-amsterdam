@@ -1147,10 +1147,16 @@ const exhibitors = await getStandhouders('amsterdam');
 <!-- CLIENT-SIDE LOGIC FOR SEARCH, FILTER, AND SVG HOVER & SELECTION -->
 <script define:vars={{ exhibitors }}>
   // Initialize elements
+  let liveExhibitors = Array.isArray(exhibitors) ? exhibitors.slice() : [];
   const searchInput = document.getElementById('exhibitor-search');
   const filterTabs = document.querySelectorAll('.filter-tab');
-  const directoryCards = document.querySelectorAll('.directory-item-card');
+  const directoryGrid = document.getElementById('directory-grid');
+  const cardTemplate = directoryGrid ? directoryGrid.querySelector('.directory-item-card')?.cloneNode(true) : null;
   const resultsCount = document.getElementById('results-count');
+
+  function getDirectoryCards() {
+    return document.querySelectorAll('.directory-item-card');
+  }
   
   // Detail card states
   const defaultInfoState = document.getElementById('default-info-state');
@@ -1278,7 +1284,7 @@ const exhibitors = await getStandhouders('amsterdam');
   function filterAndSearch() {
     let count = 0;
     
-    directoryCards.forEach(card => {
+    getDirectoryCards().forEach(card => {
       const name = card.getAttribute('data-name') || '';
       const brands = card.getAttribute('data-brands') || '';
       const cat = card.getAttribute('data-cat') || '';
@@ -1302,7 +1308,7 @@ const exhibitors = await getStandhouders('amsterdam');
     // Update SVG map visuals (dim non-matching stands)
     svgStands.forEach(group => {
       const standId = group.getAttribute('data-stand');
-      const standExhibitors = exhibitors.filter(e => e.id === standId);
+      const standExhibitors = liveExhibitors.filter(e => e.id === standId);
 
       let matches = false;
       if (standExhibitors.length > 0) {
@@ -1362,11 +1368,11 @@ const exhibitors = await getStandhouders('amsterdam');
     });
 
     // 2. Update Details Panel
-    const selectedExhibitor = exhibitors.find(e => e.id === standId);
+    const selectedExhibitor = liveExhibitors.find(e => e.id === standId);
     showStandDetails(selectedExhibitor);
 
     // 3. Highlight in Directory List
-    directoryCards.forEach(card => {
+    getDirectoryCards().forEach(card => {
       if (card.getAttribute('data-id') === standId) {
         card.classList.add('selected-card');
       } else {
@@ -1383,25 +1389,149 @@ const exhibitors = await getStandhouders('amsterdam');
     });
   });
 
-  // --- List card click & locate listeners ---
-  directoryCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (e.target.classList.contains('btn-locate-stand')) return;
+  // --- Event delegation for directory cards & locate buttons (supports live CRM re-renders) ---
+  directoryGrid?.addEventListener('click', (e) => {
+    const locateBtn = e.target.closest('.btn-locate-stand');
+    if (locateBtn) {
+      e.stopPropagation();
+      const targetId = locateBtn.getAttribute('data-target');
+      selectStand(targetId);
+      document.querySelector('.map-visual-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const card = e.target.closest('.directory-item-card');
+    if (card) {
       const id = card.getAttribute('data-id');
       selectStand(id);
-    });
+    }
   });
 
-  // Locate buttons scroll to SVG map and highlight
-  const locateButtons = document.querySelectorAll('.btn-locate-stand');
-  locateButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const targetId = btn.getAttribute('data-target');
-      selectStand(targetId);
-      
-      // Scroll smoothly to SVG map
-      document.querySelector('.map-visual-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // --- Live CRM Standhouders Sync ---
+  function sortStandItems(list) {
+    return list.slice().sort((a, b) => {
+      if (a.id === 'O') return -1;
+      if (b.id === 'O') return 1;
+      const numA = parseInt(a.id, 10);
+      const numB = parseInt(b.id, 10);
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      if (!isNaN(numA)) return -1;
+      if (!isNaN(numB)) return 1;
+      return String(a.id).localeCompare(String(b.id));
     });
+  }
+
+  function applyLiveStands(items) {
+    if (!Array.isArray(items) || items.length === 0 || !directoryGrid || !cardTemplate) return;
+
+    const normalized = sortStandItems(items.map((raw) => {
+      const p = raw.properties || raw;
+      const brands = Array.isArray(p.brands)
+        ? p.brands
+        : String(p.brands || '').split(',').map(b => b.trim()).filter(Boolean);
+      const name = String(p.name || 'Standhouder').trim();
+      const isNotOnMap = Boolean(p.isNotOnMap || p.is_not_on_map === true || p.is_not_on_map === 'true' || p.is_not_on_map === 'ja');
+      const isAvailable = Boolean(p.isAvailable || p.is_available === true || p.is_available === 'true' || name.toLowerCase().includes('nog te verkopen'));
+      return {
+        id: String(p.id || p.stand_id || raw.id || '').trim(),
+        name,
+        category: String(p.category || 'world').toLowerCase().trim(),
+        brands,
+        description: String(p.description || p.stand_description || '').trim(),
+        hall: String(p.hall || (isNotOnMap ? 'Niet op plattegrond' : 'Studio 2')).trim(),
+        isNotOnMap,
+        isAvailable
+      };
+    }));
+
+    liveExhibitors = normalized;
+
+    // Rebuild directory grid using Astro-scoped cardTemplate clone
+    directoryGrid.innerHTML = '';
+    normalized.forEach((exh) => {
+      const card = cardTemplate.cloneNode(true);
+      card.setAttribute('data-id', exh.id);
+      card.setAttribute('data-cat', exh.category);
+      card.setAttribute('data-name', exh.name.toLowerCase());
+      card.setAttribute('data-brands', (exh.brands || []).join(' ').toLowerCase());
+      card.setAttribute('data-hall', (exh.hall || '').toLowerCase());
+      card.setAttribute('data-available', exh.isAvailable ? 'true' : 'false');
+      card.classList.toggle('selected-card', selectedStandId === exh.id);
+
+      const numEl = card.querySelector('.card-stand-number');
+      if (numEl) {
+        numEl.textContent = exh.isNotOnMap ? 'Niet op plattegrond'
+          : exh.id === 'O' ? 'Infodesk & Organisatie'
+          : exh.id === 'C' ? 'Catering'
+          : ('Stand ' + exh.id);
+      }
+
+      const tagEl = card.querySelector('.category-tag');
+      if (tagEl) {
+        tagEl.className = 'category-tag ' + (exh.isAvailable ? 'tag-available' : 'tag-' + exh.category);
+        tagEl.textContent = exh.isAvailable ? 'Beschikbaar' : (categoryLabels[exh.category] || 'Overig');
+      }
+
+      const titleEl = card.querySelector('.card-title-zone h4');
+      if (titleEl) titleEl.textContent = exh.name;
+
+      const hallEl = card.querySelector('.hall-indicator-mini');
+      if (hallEl) {
+        if (exh.hall) {
+          hallEl.style.display = '';
+          const svg = hallEl.querySelector('svg');
+          hallEl.textContent = '';
+          if (svg) hallEl.appendChild(svg);
+          hallEl.appendChild(document.createTextNode(' ' + exh.hall));
+        } else {
+          hallEl.style.display = 'none';
+        }
+      }
+
+      const descEl = card.querySelector('.card-body-content p');
+      if (descEl) descEl.textContent = exh.description;
+
+      const brandsRow = card.querySelector('.card-brands-row');
+      if (brandsRow) {
+        if (exh.brands && exh.brands.length > 0) {
+          brandsRow.style.display = '';
+          brandsRow.innerHTML = '<strong>Merken:</strong> ' + exh.brands.join(', ');
+        } else {
+          brandsRow.style.display = 'none';
+        }
+      }
+
+      const locateBtn = card.querySelector('.btn-locate-stand');
+      if (locateBtn) {
+        if (exh.isNotOnMap) {
+          locateBtn.remove();
+        } else {
+          locateBtn.setAttribute('data-target', exh.id);
+        }
+      }
+
+      directoryGrid.appendChild(card);
+    });
+
+    // Update SVG stand tooltips
+    svgStands.forEach(group => {
+      const sid = group.getAttribute('data-stand');
+      const match = normalized.find(e => e.id === sid);
+      if (match) {
+        group.setAttribute('title', (sid === 'O' || sid === 'C' ? '' : 'Stand ' + sid + ': ') + match.name);
+      }
+    });
+
+    filterAndSearch();
+    if (selectedStandId) {
+      const current = normalized.find(e => e.id === selectedStandId);
+      if (current) showStandDetails(current);
+    }
+  }
+
+  window.addEventListener('ghl:stands-updated', (e) => {
+    if (e && e.detail) applyLiveStands(e.detail);
   });
+  if (Array.isArray(window.__LIVE_GHL_STANDS__) && window.__LIVE_GHL_STANDS__.length > 0) {
+    applyLiveStands(window.__LIVE_GHL_STANDS__);
+  }
 </script>
