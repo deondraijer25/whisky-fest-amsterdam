@@ -3,6 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AccountGiftCards from '../components/AccountGiftCards.astro';
 ---
 
 <Layout title="Mijn Tickets & Bestellingen" description="Bekijk en download uw e-tickets, masterclass-vouchers en bestellingen voor het Amsterdam Whisky Festival in De Hallen.">
@@ -62,12 +63,12 @@ import Footer from '../components/Footer.astro';
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="login-res-no">Ordernummer of Reservering *</label>
+            <label class="form-label" for="login-res-no">Ordernummer of Cadeauboncode *</label>
             <input 
               type="text" 
               id="login-res-no" 
               class="form-input" 
-              placeholder="bijv. #WP-5778 of #WF-2027-84387" 
+              placeholder="bijv. #WP-5778, #WF-2027-84387 of WF-GIFT-..." 
               required 
             />
             <span class="form-subtext">Verplicht ter beveiliging van uw tickets. U vindt dit nummer in uw bevestigingsmail of op uw bankafschrift.</span>
@@ -122,8 +123,9 @@ import Footer from '../components/Footer.astro';
     <!-- TAB 1: TICKETS PANEL -->
     <div class="portal-tab-pane active" id="tab-tickets">
       <div class="portal-container">
-        <!-- Dynamic Tickets List (Rendered via JS) -->
-        <div id="tickets-container" class="tickets-main-column">
+        <div class="tickets-main-column">
+          <!-- Dynamic Tickets List (Rendered via JS) -->
+          <div id="tickets-container" class="tickets-list-stack">
           <!-- Balanced 3-Layer Ticket Card (SSR) -->
           <div class="ticket-envelope">
             <div class="ticket-stub-large">
@@ -195,6 +197,8 @@ import Footer from '../components/Footer.astro';
               </div>
             </div>
           </div>
+          </div>
+          <AccountGiftCards festivalId="amsterdam" />
         </div>
 
         <!-- Sidebar Actions & Venue Info -->
@@ -206,13 +210,13 @@ import Footer from '../components/Footer.astro';
               <div class="vintage-line" style="margin: 0;"></div>
               
               <div class="sidebar-actions-list">
-                <button class="btn btn-gold btn-sidebar-action" onclick="window.print()">
+                <button type="button" id="btn-download-all-tickets" class="btn btn-gold btn-sidebar-action">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle; margin-right: 6px;">
-                    <polyline points="6 9 6 2 18 2 18 9"/>
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                    <rect x="6" y="14" width="12" height="8"/>
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
-                  Print Alle E-Tickets (PDF)
+                  Download Alle E-Tickets (PDF)
                 </button>
                 <p class="action-note-text">
                   Tip: U kunt uw e-ticket ook digitaal op uw smartphone laten scannen bij de ingang van De Hallen Amsterdam.
@@ -2597,6 +2601,37 @@ import Footer from '../components/Footer.astro';
 
       // Render Dynamic Tickets in Tab 1 (Each ticket contains an individual Download Button)
       const ticketsContainer = document.getElementById("tickets-container");
+      // Configure Bundled PDF Download button (all tickets in 1 multi-page vector A4 PDF)
+      const btnBundle = document.getElementById('btn-download-all-tickets');
+      if (btnBundle) {
+        btnBundle.onclick = (e) => {
+          e.preventDefault();
+          const cleanOrderNum = ((orderData?.resNumber || orderData?.orderNumber || session?.resNumber || '')).replace(/^#+/, '').trim() || 'WF-2027-84387';
+          const apiBase = window.location.hostname === 'localhost' ? 'http://localhost:4000' : 'https://whiskytix.whiskyfestival.nl';
+          let bundleUrl = `${apiBase}/api/orders/${encodeURIComponent(cleanOrderNum)}/pdf?city=amsterdam`;
+          const ticketsList = (orderData?.activeTickets && Array.isArray(orderData.activeTickets) && orderData.activeTickets.length > 0)
+            ? orderData.activeTickets
+            : ((orderData?.tickets && Array.isArray(orderData.tickets) && orderData.tickets.length > 0)
+              ? orderData.tickets.filter((t: any) => t.status !== 'cancelled' && t.status !== 'swapped')
+              : []);
+          if (ticketsList.length > 0) {
+            const payload = ticketsList.map((t: any, idx: number) => ({
+              ticketCode: t.ticketCode ? (t.ticketCode.startsWith('#') ? t.ticketCode : `#${t.ticketCode}`) : `#${cleanOrderNum}-${idx + 1}`,
+              orderNumber: (t.orderNumber || cleanOrderNum).replace(/^#+/, '').trim(),
+              attendeeName: t.attendeeName || orderData.name || 'Bezoeker',
+              cityName: 'amsterdam',
+              sessionTitle: t.sessionTitle || t.title || 'Festival Entreeticket',
+              dateStr: t.dateStr || t.date || 'Zaterdag 16 januari 2027',
+              timeStr: t.timeStr || t.time || t.timeslot || '',
+              itemNumber: `${idx + 1}/${ticketsList.length}`,
+              ticketStatus: t.status || 'valid'
+            }));
+            bundleUrl += `&tickets=${encodeURIComponent(JSON.stringify(payload))}`;
+          }
+          window.open(bundleUrl, '_blank');
+        };
+      }
+
       if (ticketsContainer && (orderData.items || orderData.tickets || orderData.activeTickets)) {
         ticketsContainer.innerHTML = "";
 
@@ -2616,7 +2651,7 @@ import Footer from '../components/Footer.astro';
             const ticketTitle = ticket.sessionTitle || ticket.title || 'Festival Entreeticket';
             const cleanTitle = ticketTitle.replace(/\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*-\s*(?:1[0-9]|2[0-3]):[0-5][0-9]\s*(?:uur)?/gi, '').trim();
             const displayTime = ticket.timeStr || ticket.time || ticket.timeslot || '13:00 - 17:00 UUR';
-            const formattedDate = ticket.dateStr || ticket.date || 'Vrijdag 16 januari 2027';
+            const formattedDate = ticket.dateStr || ticket.date || 'Zaterdag 16 januari 2027';
             const formattedSchedule = `${formattedDate} • ${displayTime}`;
 
             const titleLower = ticketTitle.toLowerCase();
@@ -2766,6 +2801,13 @@ import Footer from '../components/Footer.astro';
           // Fallback to orderData.items if authoritative tickets not yet loaded
           let globalTicketIndex = 1;
           orderData.items.forEach((item: any) => {
+            if (
+              item.category === 'giftcard' ||
+              String(item.ticketTypeId || '').startsWith('giftcard-') ||
+              String(item.title || '').toLowerCase().includes('cadeaubon')
+            ) {
+              return;
+            }
             let displayDay = "16";
             let displayMonth = "JAN";
             let displayTime = item.time || item.timeslot || "13:00 - 17:00 UUR";
@@ -3239,7 +3281,11 @@ import Footer from '../components/Footer.astro';
             }
 
             const orderEmail = (verifiedOrder.customerEmail || verifiedOrder.email || '').trim().toLowerCase();
-            if (orderEmail && orderEmail !== email) {
+            const allowedEmails = Array.isArray(verifiedOrder.giftCardEmails)
+              ? verifiedOrder.giftCardEmails.map((e: string) => String(e || '').trim().toLowerCase()).filter(Boolean)
+              : [];
+            if (orderEmail) allowedEmails.push(orderEmail);
+            if (allowedEmails.length > 0 && !allowedEmails.includes(email)) {
               showError(`Het e-mailadres komt niet overeen met ordernummer ${rawResNo}.`);
               if (loginSubmitBtn) {
                 loginSubmitBtn.disabled = false;
@@ -3282,15 +3328,7 @@ import Footer from '../components/Footer.astro';
               email: email,
               phone: verifiedOrder.customerPhone || verifiedOrder.phone || '+31 6 12345678',
               whiskyStyle: verifiedOrder.whiskyStyle || 'Single Malt Scotch',
-              items: items.length > 0 ? items : [
-                {
-                  id: 'ams-entree-zaterdagmiddag',
-                  title: 'Entree Zaterdagmiddag',
-                  qty: 1,
-                  price: 39.95,
-                  category: 'entree'
-                }
-              ],
+              items: items,
               tickets: verifiedOrder.tickets || [],
               activeTickets: verifiedOrder.activeTickets || [],
               cancelledTickets: verifiedOrder.cancelledTickets || [],

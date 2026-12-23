@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TicketStub from '../components/TicketStub.astro';
+import GiftCardSection from '../components/GiftCardSection.astro';
 import { getTickets } from '../lib/ghl';
 import LogoSvg from '../assets/Logo/Logo.svg?raw';
 import GlasswareSvg15 from '../assets/Logo/FINAL LOGO AMSTERDAM/Logo amsterdam wit.svg?raw';
@@ -1008,6 +1009,7 @@ const tickets = await getTickets('amsterdam');
               <span class="filter-label">Tijd:</span>
               <div class="filter-buttons" id="time-filter-buttons">
                 <button type="button" class="filter-tab-btn active" data-filter-time="all">Alles</button>
+                <button type="button" class="filter-tab-btn" data-filter-time="ochtend" style="display: none;">Ochtend (tot 12u)</button>
                 <button type="button" class="filter-tab-btn" data-filter-time="middag">Middagsessie (13:00 – 17:00)</button>
                 <button type="button" class="filter-tab-btn" data-filter-time="avond">Avondsessie (19:00 – 23:00)</button>
               </div>
@@ -1078,6 +1080,10 @@ const tickets = await getTickets('amsterdam');
               <div class="custom-dd-menu" role="listbox">
                 <div class="custom-dd-item active" data-value="all" role="option">
                   <span>Alle Sessies (Middag & Avond)</span>
+                  <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8c0223" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div class="custom-dd-item" data-value="ochtend" role="option" style="display: none;">
+                  <span>Ochtend (tot 12:00 uur)</span>
                   <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8c0223" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
                 <div class="custom-dd-item" data-value="middag" role="option">
@@ -1658,6 +1664,8 @@ const tickets = await getTickets('amsterdam');
               </div>
             </div>
           </div>
+
+          <GiftCardSection festivalId="amsterdam" />
         </div>
       </div>
 
@@ -2334,9 +2342,9 @@ const tickets = await getTickets('amsterdam');
               </div>
 
               <div class="form-group" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
-                <label for="checkout-promo-code" class="form-label">Kortingscode of IWS Lidnummer</label>
+                <label for="checkout-promo-code" class="form-label">Kortingscode, Cadeaubon of IWS-lidnummer</label>
                 <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" id="checkout-promo-code" placeholder="Vul kortingscode of IWS-lidnr. in" class="form-control" style="flex: 1;" />
+                  <input type="text" id="checkout-promo-code" placeholder="Vul kortingscode, cadeauboncode of IWS-lidnr. in" class="form-control" style="flex: 1;" />
                   <button type="button" class="btn btn-outline" id="apply-promo-btn" style="padding: 0 1rem; font-size: 0.85rem; border-color: rgba(140, 110, 70, 0.4); background: transparent; color: var(--text-charcoal);">Toepassen</button>
                 </div>
                 <span id="promo-status-msg" style="display: none; font-size: 0.75rem; margin-top: 4px; font-weight: 600;"></span>
@@ -5230,6 +5238,46 @@ const tickets = await getTickets('amsterdam');
     }
 
     const cards = document.querySelectorAll(".ticket-stub");
+
+    // Context-afhankelijke Ochtend-filter: toon 'Ochtend (tot 12u)' alleen als er binnen de gekozen dag + categorie echt een ochtend-ticket valt
+    let hasOchtendForSelection = false;
+    cards.forEach(card => {
+      const cardDay = card.getAttribute('data-day') || 'all';
+      const cardCat = card.getAttribute('data-category') || 'entree';
+      const cardTime = card.getAttribute('data-daypart') || 'all';
+      const matchDay = (activeDay === 'all') || (cardDay === 'all') || (cardDay === activeDay);
+      const matchCat = (activeCat === 'all') || (cardCat === activeCat);
+      if (matchDay && matchCat && cardTime === 'ochtend') {
+        hasOchtendForSelection = true;
+      }
+    });
+
+    const desktopOchtendBtn = document.querySelector('#time-filter-buttons [data-filter-time="ochtend"]') as HTMLElement | null;
+    if (desktopOchtendBtn) {
+      desktopOchtendBtn.style.display = hasOchtendForSelection ? '' : 'none';
+    }
+    const mobileOchtendItem = document.querySelector('#dd-filter-time .custom-dd-item[data-value="ochtend"]') as HTMLElement | null;
+    if (mobileOchtendItem) {
+      mobileOchtendItem.style.display = hasOchtendForSelection ? '' : 'none';
+    }
+    const mobileAllTimeLabel = document.querySelector('#dd-filter-time .custom-dd-item[data-value="all"] span');
+    if (mobileAllTimeLabel) {
+      mobileAllTimeLabel.textContent = hasOchtendForSelection
+        ? 'Alle Sessies (Ochtend, Middag & Avond)'
+        : 'Alle Sessies (Middag & Avond)';
+    }
+    if (!hasOchtendForSelection && activeTime === 'ochtend') {
+      activeTime = 'all';
+      timeButtons.forEach(b => {
+        b.classList.toggle('active', (b.getAttribute('data-filter-time') || 'all') === 'all');
+      });
+      const ddTimeTextEl = document.getElementById('dd-time-text');
+      if (ddTimeTextEl) ddTimeTextEl.textContent = 'Alle Sessies';
+      document.querySelectorAll('#dd-filter-time .custom-dd-item').forEach(i => {
+        i.classList.toggle('active', i.getAttribute('data-value') === 'all');
+      });
+    }
+
     const matchingCards: HTMLElement[] = [];
 
     cards.forEach(card => {
@@ -5584,6 +5632,7 @@ const tickets = await getTickets('amsterdam');
   let activePromoCode = "";
   let activePromoType: "" | "percentage" | "fixed_amount" = "";
   let activePromoValue = 0;
+  let activePromoIsGiftCard = false;
 
   function recalcModalTotal() {
     let subtotal = 0;
@@ -5617,7 +5666,17 @@ const tickets = await getTickets('amsterdam');
       !activePromoCode.startsWith("IWS")
     );
     let extraPromoDisc = 0;
-    if (isSeparatePromo) {
+    if (isSeparatePromo && activePromoIsGiftCard && activePromoValue > 0) {
+      const totalBeforeGiftCard = Math.max(0, subtotal - iwsDiscModal) + activeFee + activeShipping;
+      extraPromoDisc = Math.min(totalBeforeGiftCard, activePromoValue);
+      const pMsgGc = document.getElementById("promo-status-msg");
+      if (pMsgGc) {
+        const remAfter = Math.max(0, activePromoValue - extraPromoDisc);
+        pMsgGc.style.display = "block";
+        pMsgGc.style.color = "var(--success-green)";
+        pMsgGc.textContent = `Cadeaubon ${activePromoCode}: -€ ${extraPromoDisc.toFixed(2).replace('.', ',')} verrekend (restsaldo na bestelling: € ${remAfter.toFixed(2).replace('.', ',')}).`;
+      }
+    } else if (isSeparatePromo) {
       const eligibleBase = activePromoCode.toUpperCase() === "NEW10"
         ? Math.max(0, entreeSubtotal - iwsDiscModal)
         : Math.max(0, subtotal - iwsDiscModal);
@@ -5636,10 +5695,9 @@ const tickets = await getTickets('amsterdam');
         extraPromoDisc = Math.min(subtotal, activePromoValue);
       }
     }
-    promoDiscount = Math.min(subtotal, iwsDiscModal + extraPromoDisc);
-
-    const discountedSubtotal = Math.max(0, subtotal - promoDiscount);
-    const finalTotal = discountedSubtotal + activeFee + activeShipping;
+    const maxDiscCap = activePromoIsGiftCard ? (subtotal + activeFee + activeShipping) : subtotal;
+    promoDiscount = Math.min(maxDiscCap, iwsDiscModal + extraPromoDisc);
+    const finalTotal = Math.max(0, subtotal + activeFee + activeShipping - promoDiscount);
 
     if (modalTotalAmt) {
       modalTotalAmt.innerHTML = `&euro;${finalTotal.toFixed(2)}`;
@@ -5728,6 +5786,7 @@ const tickets = await getTickets('amsterdam');
         activePromoCode = "";
         activePromoType = "";
         activePromoValue = 0;
+        activePromoIsGiftCard = false;
         sessionStorage.removeItem("wf_manual_promo");
         sessionStorage.removeItem("wf_manual_promo_meta");
         promoMsg.style.display = "none";
@@ -5737,11 +5796,11 @@ const tickets = await getTickets('amsterdam');
         return;
       }
 
-      // 1. Validate live against Whiskytix coupon database first (supports localhost + production)
+      // 1. Validate live against Whiskytix coupon & gift card database first (supports localhost + production)
       const isLocalDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       const validateBases = isLocalDev
-        ? ["http://localhost:3000", "http://localhost:4000", "https://whiskytix-r1qq.vercel.app"]
-        : ["", "https://whiskytix-r1qq.vercel.app"];
+        ? ["http://localhost:4000", "https://whiskytix.whiskyfestival.nl"]
+        : ["https://whiskytix.whiskyfestival.nl", ""];
 
       let serverRejectionMsg = "";
       for (const base of validateBases) {
@@ -5762,16 +5821,18 @@ const tickets = await getTickets('amsterdam');
                 activePromoCode = String(data.code || code).trim().toUpperCase();
                 activePromoType = data.type === "percentage" ? "percentage" : "fixed_amount";
                 activePromoValue = Number(data.value) || 0;
+                activePromoIsGiftCard = Boolean(data.isGiftCard);
                 sessionStorage.setItem("wf_manual_promo", activePromoCode);
                 sessionStorage.setItem("wf_manual_promo_meta", JSON.stringify({
                   code: activePromoCode,
                   type: activePromoType,
                   value: activePromoValue,
+                  isGiftCard: activePromoIsGiftCard,
                 }));
               }
               promoMsg.style.display = "block";
               promoMsg.style.color = "var(--success-green)";
-              promoMsg.textContent = data.message || `Kortingscode ${data.code || code} toegepast.`;
+              promoMsg.textContent = data.message || `Code ${data.code || code} toegepast.`;
               updateShop();
               recalcModalTotal();
               window.dispatchEvent(new CustomEvent("cart-updated"));
@@ -5784,26 +5845,11 @@ const tickets = await getTickets('amsterdam');
         } catch {}
       }
 
-      if (!serverRejectionMsg && (code === "GIFT-50" || code === "CADEAU-50")) {
-        activePromoCode = code;
-        activePromoType = "fixed_amount";
-        activePromoValue = 50.00;
-        promoDiscount = 50.00;
-        sessionStorage.setItem("wf_manual_promo", code);
-        sessionStorage.setItem("wf_manual_promo_meta", JSON.stringify({ code, type: "fixed_amount", value: 50.00 }));
-        promoMsg.style.display = "block";
-        promoMsg.style.color = "var(--success-green)";
-        promoMsg.textContent = "Cadeaubon toegepast: €50,00 korting verwerkt.";
-        updateShop();
-        recalcModalTotal();
-        window.dispatchEvent(new CustomEvent("cart-updated"));
-        return;
-      }
-
       promoDiscount = 0;
       activePromoCode = "";
       activePromoType = "";
       activePromoValue = 0;
+      activePromoIsGiftCard = false;
       sessionStorage.removeItem("wf_manual_promo");
       sessionStorage.removeItem("wf_manual_promo_meta");
       promoMsg.style.display = "block";

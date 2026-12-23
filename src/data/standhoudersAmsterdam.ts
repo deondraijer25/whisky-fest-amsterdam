@@ -43,7 +43,7 @@ export const EXHIBITORS_AMSTERDAM: ExhibitorItem[] = [
   },
   {
     id: "2",
-    name: "Japanese Craft Spirits",
+    name: "Japan Craft Spirits",
     category: "world",
     brands: ["Japanse Single Malts", "Craft Distilleries", "Blended Japanese Whisky"],
     description: "Gespecialiseerd in verfijnde Japanse ambachtelijke whisky's en zeldzame craft releases uit gerenommeerde Japanse distilleerderijen.",
