@@ -5783,10 +5783,20 @@ const tickets = await getTickets('amsterdam');
     const price = parseFloat(card.getAttribute('data-price') || '0');
     const title = card.getAttribute('data-title') || '';
     const category = card.getAttribute('data-category') || 'entree';
+    const cardDate = card.getAttribute('data-date') || '';
+    const cardTime = card.getAttribute('data-time') || '';
     const qtyVal = card.querySelector('.qty-val') as HTMLElement;
 
     if (!cart[id]) {
-      cart[id] = { title, price, qty: 0, category };
+      cart[id] = { title, price, qty: 0, category, date: cardDate, time: cardTime, timeslot: cardTime };
+    } else {
+      cart[id].title = title;
+      cart[id].price = price;
+      if (cardDate) cart[id].date = cardDate;
+      if (cardTime) cart[id].time = cardTime;
+      if (category === 'masterclass' || !cart[id].timeslot) {
+        cart[id].timeslot = cardTime;
+      }
     }
 
     const tramSelect = card.querySelector('.tram-select') as HTMLSelectElement;
@@ -5847,7 +5857,9 @@ const tickets = await getTickets('amsterdam');
       const price = parseFloat(card.getAttribute('data-price') || '0');
       const title = card.getAttribute('data-title') || '';
       const category = card.getAttribute('data-category') || 'entree';
-      cart[id] = { title, price, qty: 0, category };
+      const cardDate = card.getAttribute('data-date') || '';
+      const cardTime = card.getAttribute('data-time') || '';
+      cart[id] = { title, price, qty: 0, category, date: cardDate, time: cardTime, timeslot: cardTime };
     }
 
     if (select.classList.contains('tram-select') || select.classList.contains('intro-select') || select.classList.contains('trail-time-select') || select.classList.contains('vatenmaken-time-select')) {
@@ -6193,14 +6205,36 @@ const tickets = await getTickets('amsterdam');
           }
           
           orderList.push(`${itemDisplayTitle} (${item.qty}x)`);
+          let itemDate = item.date || "";
+          let itemTime = item.time || item.timeslot || "";
+          const domCard = document.querySelector(`.ticket-stub[data-ticket-id="${id}"]`);
+          if (domCard) {
+            if (!itemDate) itemDate = domCard.getAttribute("data-date") || "";
+            if (!itemTime) itemTime = domCard.getAttribute("data-time") || "";
+          }
+          const amsList = (window as any).amsterdamTicketsData || [];
+          const matchedTicket = amsList.find((t: any) => t.id === id);
+          if (matchedTicket) {
+            if (!itemDate && matchedTicket.date) itemDate = matchedTicket.date;
+            if (!itemTime && matchedTicket.time) itemTime = matchedTicket.time;
+            if (matchedTicket.price) item.price = matchedTicket.price;
+          }
+          if (item.category === "botteling") {
+            const isShip = item.delivery === "shipping";
+            itemDate = isShip ? "Verzending na festival (16 jan 2027)" : "Afhalen Festival (16 jan 2027)";
+            itemTime = isShip ? "Verzending per post" : "Afhalen tijdens festival";
+          }
+
           itemsOrdered.push({
             id: id,
             title: item.title,
             qty: item.qty,
             price: item.price,
             category: item.category,
-            timeslot: item.timeslot || "",
-            delivery: item.delivery || ""
+            timeslot: item.timeslot || itemTime || "",
+            delivery: item.delivery || "",
+            date: itemDate,
+            time: itemTime
           });
         }
       });
@@ -6217,6 +6251,7 @@ const tickets = await getTickets('amsterdam');
             customerName: name,
             customerEmail: email,
             customerPhone: phone,
+            portalBaseUrl: window.location.origin,
             items: itemsOrdered,
             iwsCode: unlockedIwsCode || "",
             promoCode: (activePromoCode && activePromoCode !== unlockedIwsCode && !activePromoCode.startsWith("WS-") && !activePromoCode.startsWith("IWS")) ? activePromoCode : "",
